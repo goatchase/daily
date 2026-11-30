@@ -129,7 +129,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .collapsed { display: none !important; }
 
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
-.field input, .field select { width: 100%; color: var(--ink); font-size: 14px; font-weight: 400; }
+.field input, .field select, .field textarea { width: 100%; color: var(--ink); font-size: 14px; font-weight: 400; }
+.field textarea { resize: vertical; line-height: 1.5; }
 
 .modal-title { font-size: 18px; font-weight: 600; }
 .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
@@ -838,6 +839,44 @@ textarea.family-task-cell { display: block; min-height: 28px; padding: 4px 6px; 
 .summary-table td[class*="summary-goal-"] { box-shadow: inset 0 0 0 3px var(--surface); font-weight: 600; }
 .summary-table tr.group-start td { border-top-color: var(--line-strong); }
 
+/* ---------- Sidebar section dividers ---------- */
+.top-bar > .people-nav-box, body.subpage-active .top-bar > .subpage-rail:not(:empty) { padding-top: 12px; border-top: 1px solid var(--line); }
+.subpage-rail .family-filter-block + .family-filter-block,
+.subpage-rail .summary-controls + *, .subpage-rail .household-side + * { padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* ---------- Meals ---------- */
+.meals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.meal-section {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+.meal-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 3px 6px 3px 12px;
+  border-top: 1px solid var(--line);
+}
+.meal-row:first-child { border-top: 0; }
+.meal-day { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.meal-row.today { background: var(--accent-soft); }
+.meal-row.today .meal-day { color: var(--accent); font-weight: 600; }
+.meal-name { height: 28px; margin-left: -6px; padding: 0 6px; border-color: transparent; background: transparent; font-size: 13px; }
+.meal-name:hover { background: var(--hover); }
+.meal-name:focus { background: var(--surface); }
+.meal-open.has-recipe { background: var(--accent-soft); color: var(--accent); }
+.meal-detail-content { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+.meal-detail-head { display: flex; align-items: baseline; gap: 10px; }
+.meal-detail-when { color: var(--muted); font-size: 13px; }
+.meal-detail-actions { align-items: center; margin-top: 4px; }
+.meal-detail-actions #meal-copy-prompt { margin-right: 0; }
+.meal-copy-status { margin-right: auto; color: var(--green); font-size: 12px; }
+
 /* ---------- Summary charts (metric cards) ---------- */
 .summary-view-toggle { display: inline-flex; gap: 2px; margin-bottom: 10px; padding: 2px; border-radius: 8px; background: #dfe2e7; }
 .summary-view-toggle button { height: 26px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; }
@@ -984,7 +1023,7 @@ body.category-note-page .category-detail-actions { display: none; }
     position: static;
     height: auto;
     gap: 8px;
-    padding: 8px 10px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 8px;
     overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--line);
@@ -1059,6 +1098,51 @@ body.category-note-page .category-detail-actions { display: none; }
 
   /* Tracker table fits the phone */
   .tracker-card th:first-child, .tracker-card td:first-child { width: 78px; padding-left: 8px; }
+
+  /* Five views share the row: size each tab to its label */
+  #week-select { width: 62px; padding-left: 6px; }
+  .app-switch-button { flex: 1 1 auto; padding: 0 3px; font-size: 11.5px; }
+  .top-bar > .people-nav-box { padding-top: 8px; }
+
+  /* Meals: one section per row */
+  .meals-grid { grid-template-columns: 1fr; }
+
+  /* Tasks page: each task becomes a two-line card instead of a wide table */
+  .family-task-list { overflow: visible; }
+  .family-task-table { min-width: 0; table-layout: auto; }
+  .family-task-table thead { display: none; }
+  .family-task-table, .family-task-table tbody { display: block; }
+  .family-task-table tr.family-task-row {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) 104px 52px 56px;
+    grid-template-areas:
+      "owner title title title actions"
+      "owner project date hours cost";
+    align-items: center;
+    column-gap: 4px;
+    row-gap: 2px;
+    padding: 6px 6px 6px 4px;
+    border-top: 1px solid var(--line);
+  }
+  .family-task-table tbody tr:first-child { border-top: 0; }
+  .family-task-table td { display: flex; align-items: center; height: auto; padding: 0; border: 0; }
+  .family-task-table tr:hover td, .family-task-new-row td { background: transparent; }
+  .family-task-new-row { background: var(--subtle); }
+  .family-task-table td:nth-child(1) { grid-area: owner; align-self: start; padding-top: 4px; }
+  .family-task-table td:nth-child(2) { grid-area: project; }
+  .family-task-table td:nth-child(3) { grid-area: title; }
+  .family-task-table td:nth-child(4) { grid-area: date; }
+  .family-task-table td:nth-child(5) { grid-area: hours; }
+  .family-task-table td:nth-child(6) { grid-area: cost; }
+  .family-task-table td:nth-child(7) { grid-area: actions; justify-content: flex-end; }
+  .family-task-table td:nth-child(5)::after { content: "h"; margin-left: 2px; color: var(--muted); font-size: 11px; }
+  .family-task-table td:nth-child(6)::before { content: "$"; margin-right: 2px; color: var(--muted); font-size: 11px; }
+  .family-task-table .family-task-title { font-weight: 500; }
+  .family-task-table .family-task-project { color: var(--muted); font-size: 12px; }
+  .family-task-table .family-task-hours, .family-task-table .family-task-cost { padding: 0 4px; font-size: 12px; }
+  .family-task-table .family-task-cost { text-align: left; }
+  .family-task-table td:nth-child(6) { padding-left: 8px; }
+  .family-task-table .family-task-date { padding: 0 6px; font-size: 12px; }
   .tracker-card .goal-progress-cell { width: 38px; }
   .tracker-card th, .tracker-card td { height: 32px; }
   .day-full { display: none; }
@@ -1162,6 +1246,7 @@ body.category-note-page .category-detail-actions { display: none; }
         <button class="app-switch-button active" id="app-switch-tracker" type="button" data-app-view="tracker">Tracker</button>
         <button class="app-switch-button" id="app-switch-tasks" type="button" data-app-view="tasks">Tasks</button>
         <button class="app-switch-button" id="app-switch-calendar" type="button" data-app-view="calendar">Calendar</button>
+        <button class="app-switch-button" id="app-switch-meals" type="button" data-app-view="meals">Meals</button>
         <button class="app-switch-button" id="tracker-summary-link" type="button" data-app-view="summary">Summary</button>
       </nav>
       </div>
@@ -1233,6 +1318,28 @@ body.category-note-page .category-detail-actions { display: none; }
   </div>
 </div>
 <datalist id="family-task-date-options"><option value="Parked"></option></datalist>
+<div class="modal" id="meals-modal">
+  <div class="modal-content meals-content">
+    <div class="meals-grid" id="meals-grid"></div>
+  </div>
+</div>
+<div class="modal" id="meal-detail-modal">
+  <div class="modal-content meal-detail-content">
+    <div class="meal-detail-head">
+      <h3 class="modal-title" id="meal-detail-title">Meal</h3>
+      <span class="meal-detail-when" id="meal-detail-when"></span>
+    </div>
+    <label class="field">Meal<input id="meal-detail-name" type="text" placeholder="e.g. Chicken tacos"></label>
+    <label class="field">Ingredients<textarea id="meal-detail-ingredients" rows="7" placeholder="One per line"></textarea></label>
+    <label class="field">Instructions<textarea id="meal-detail-instructions" rows="9" placeholder="Step by step"></textarea></label>
+    <div class="modal-actions meal-detail-actions">
+      <button class="btn" id="meal-copy-prompt" type="button" title="Copies a ready-made request you can paste into an AI assistant">Copy AI prompt</button>
+      <span class="meal-copy-status" id="meal-copy-status" role="status" aria-live="polite"></span>
+      <button class="btn" id="meal-detail-close" type="button">Cancel</button>
+      <button class="btn primary" id="meal-detail-save" type="button">Save</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="calendar-modal">
   <div class="modal-content calendar-content">
     <aside class="calendar-side">
@@ -4001,6 +4108,128 @@ function refreshCalendarTotals() {
   });
 }
 
+/* ---- Meals: breakfast / lunch / dinner for the selected week ---- */
+const MEAL_TYPES = [{key:"breakfast", label:"Breakfast"}, {key:"lunch", label:"Lunch"}, {key:"dinner", label:"Dinner"}];
+let mealsData = {};
+let mealsWeek = null;
+let mealSaveTimer = null;
+let activeMeal = null;
+
+// Stored next to the calendar documents so it uses the same household permissions.
+function mealsRef(weekKey = currentWeek) {
+  return householdCollection("calendar").doc(`meals-${weekKey}`);
+}
+
+function mealEntry(day, type) {
+  return mealsData?.[day]?.[type] || {};
+}
+
+function setMealEntry(day, type, patch) {
+  mealsData[day] = mealsData[day] || {};
+  mealsData[day][type] = {...mealEntry(day, type), ...patch};
+}
+
+function mealTypeLabel(type) {
+  return MEAL_TYPES.find(item => item.key === type)?.label || "Meal";
+}
+
+function mealDayLabel(dayIndex) {
+  const start = dateFromWeekKey(mealsWeek || currentWeek);
+  if (!start) return days[dayIndex];
+  const date = new Date(start);
+  date.setUTCDate(date.getUTCDate() + Number(dayIndex));
+  return `${days[dayIndex]} ${date.getUTCMonth() + 1}/${date.getUTCDate()}`;
+}
+
+async function loadMeals() {
+  mealsWeek = currentWeek;
+  try {
+    const doc = await mealsRef(mealsWeek).get();
+    mealsData = doc.exists && doc.data().days ? doc.data().days : {};
+  } catch (error) {
+    console.error("Meals load failed", error);
+    mealsData = {};
+  }
+}
+
+async function saveMeals() {
+  clearTimeout(mealSaveTimer);
+  mealSaveTimer = null;
+  const weekKey = mealsWeek || currentWeek;
+  try {
+    await mealsRef(weekKey).set({days:mealsData, week:weekKey, updatedAt:new Date()});
+  } catch (error) {
+    console.error("Meals save failed", error);
+    alert("Meals did not save. Check your connection and that this account belongs to the household.");
+  }
+}
+
+function scheduleMealSave() {
+  clearTimeout(mealSaveTimer);
+  mealSaveTimer = setTimeout(saveMeals, 600);
+}
+
+function renderMeals() {
+  const grid = document.getElementById("meals-grid");
+  if (!grid) return;
+  const isThisWeek = (mealsWeek || currentWeek) === getYearWeek();
+  grid.innerHTML = MEAL_TYPES.map(type => `<section class="meal-section"><div class="card-head"><span>${type.label}</span></div><div class="meal-list">${days.map((day, index) => {
+    const entry = mealEntry(index, type.key);
+    const hasRecipe = String(entry.ingredients || "").trim() || String(entry.instructions || "").trim();
+    return `<div class="meal-row${isThisWeek && index === todayIndex ? " today" : ""}"><span class="meal-day">${escapeHtml(mealDayLabel(index))}</span><input class="meal-name" type="text" value="${escapeAttr(entry.title || "")}" placeholder="Add ${type.label.toLowerCase()}" aria-label="${type.label} ${day}" data-meal-day="${index}" data-meal-type="${type.key}"><button class="mini-action meal-open${hasRecipe ? " has-recipe" : ""}" type="button" title="${hasRecipe ? "Ingredients and instructions" : "Add ingredients and instructions"}" aria-label="${type.label} ${day} recipe" data-meal-open-day="${index}" data-meal-open-type="${type.key}">${hasRecipe ? "☰" : "+"}</button></div>`;
+  }).join("")}</div></section>`).join("");
+}
+
+async function openMeals() {
+  if (mealSaveTimer) await saveMeals();
+  await loadMeals();
+  renderMeals();
+  openMainScreen("meals-modal", `Meals · ${formatYearWeek(mealsWeek, true)}`);
+}
+
+function openMealDetail(day, type) {
+  activeMeal = {day:Number(day), type};
+  const entry = mealEntry(activeMeal.day, type);
+  document.getElementById("meal-detail-title").textContent = mealTypeLabel(type);
+  document.getElementById("meal-detail-when").textContent = mealDayLabel(activeMeal.day);
+  document.getElementById("meal-detail-name").value = entry.title || "";
+  document.getElementById("meal-detail-ingredients").value = entry.ingredients || "";
+  document.getElementById("meal-detail-instructions").value = entry.instructions || "";
+  document.getElementById("meal-copy-status").textContent = "";
+  openModal("meal-detail-modal");
+  requestAnimationFrame(() => document.getElementById("meal-detail-name").focus());
+}
+
+async function saveMealDetail() {
+  if (!activeMeal) return;
+  setMealEntry(activeMeal.day, activeMeal.type, {
+    title:document.getElementById("meal-detail-name").value.trim(),
+    ingredients:document.getElementById("meal-detail-ingredients").value.trim(),
+    instructions:document.getElementById("meal-detail-instructions").value.trim()
+  });
+  closeModal("meal-detail-modal");
+  activeMeal = null;
+  renderMeals();
+  await saveMeals();
+}
+
+async function copyMealPrompt() {
+  const name = document.getElementById("meal-detail-name").value.trim() || mealTypeLabel(activeMeal?.type);
+  const text = `Give me a simple family ${mealTypeLabel(activeMeal?.type).toLowerCase()} recipe for "${name}". First list the ingredients, one per line with amounts. Then give short numbered step-by-step instructions.`;
+  const status = document.getElementById("meal-copy-status");
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    document.body.appendChild(helper);
+    helper.select();
+    document.execCommand("copy");
+    helper.remove();
+  }
+  if (status) status.textContent = "Copied";
+}
+
 async function openCalendar() {
   await Promise.all([loadCalendarData(), loadFamilyTasks()]);
   renderCalendar();
@@ -4431,7 +4660,7 @@ function openMainScreen(modalId, title, backLabel = "Tracker") {
   document.getElementById("screen-content").replaceChildren(content);
   moveCurrentScreenControlsToRail();
     document.body.classList.add("subpage-active");
-    setActiveAppView(modalId === "tasks-modal" ? "tasks" : modalId === "calendar-modal" ? "calendar" : modalId === "summary-modal" ? "summary" : modalId === "category-modal" ? "configuration" : "tracker");
+    setActiveAppView(modalId === "tasks-modal" ? "tasks" : modalId === "calendar-modal" ? "calendar" : modalId === "meals-modal" ? "meals" : modalId === "summary-modal" ? "summary" : modalId === "category-modal" ? "configuration" : "tracker");
     document.body.classList.remove("mobile-options-open");
     document.body.classList.remove("tracker-options-open");
     document.getElementById("tracker-options-toggle")?.setAttribute("aria-expanded", "false");
@@ -5025,6 +5254,23 @@ document.getElementById("app-switch-tasks").addEventListener("click", async () =
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
   await openFamilyTasks();
 });
+document.getElementById("app-switch-meals").addEventListener("click", async () => {
+  if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
+  await openMeals();
+});
+document.getElementById("meal-detail-save").addEventListener("click", saveMealDetail);
+document.getElementById("meal-detail-close").addEventListener("click", () => { activeMeal = null; closeModal("meal-detail-modal"); });
+document.getElementById("meal-copy-prompt").addEventListener("click", copyMealPrompt);
+document.body.addEventListener("input", event => {
+  const field = event.target.closest(".meal-name");
+  if (!field) return;
+  setMealEntry(Number(field.dataset.mealDay), field.dataset.mealType, {title:field.value});
+  scheduleMealSave();
+});
+document.body.addEventListener("click", event => {
+  const button = event.target.closest("[data-meal-open-day]");
+  if (button) openMealDetail(button.dataset.mealOpenDay, button.dataset.mealOpenType);
+});
 document.getElementById("app-switch-calendar").addEventListener("click", async () => {
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
   await openCalendar();
@@ -5170,6 +5416,7 @@ document.getElementById("week-select").addEventListener("change", async event =>
   }
   await loadData(event.target.value);
   setWeekSelectLabels(false);
+  if (document.body.dataset.activeView === "meals") await openMeals();
 });
 document.getElementById("week-select").addEventListener("focus", () => setWeekSelectLabels(true));
 document.getElementById("week-select").addEventListener("pointerdown", () => setWeekSelectLabels(true));

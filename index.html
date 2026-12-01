@@ -845,7 +845,38 @@ textarea.family-task-cell { display: block; min-height: 28px; padding: 4px 6px; 
 .subpage-rail .summary-controls + *, .subpage-rail .household-side + * { padding-top: 12px; border-top: 1px solid var(--line); }
 
 /* ---------- Meals ---------- */
-.meals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.meals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.meals-content > .meals-side { display: none; }
+.subpage-rail .meals-side { display: flex; flex-direction: column; gap: 12px; }
+.modal-actions-spacer { flex: 1; }
+.meal-sections-content { display: flex; flex-direction: column; gap: 10px; max-width: 460px; }
+.meal-sections-content .transfer-note { margin: 0; }
+.meal-section-list { display: flex; flex-direction: column; gap: 6px; }
+.meal-section-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) 28px; align-items: center; gap: 6px; }
+.meal-section-row.dragging { opacity: .5; }
+.meal-section-row input { width: 100%; }
+.grocery-content { display: flex; flex-direction: column; gap: 12px; max-width: 520px; }
+.grocery-list { display: flex; flex-direction: column; gap: 10px; }
+.grocery-group { overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.grocery-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--head);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.grocery-group-title span { color: var(--muted); font-weight: 500; }
+.grocery-item { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 32px; padding: 0 12px; border-top: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.grocery-group-title + .grocery-item { border-top: 0; }
+.grocery-item:has(input:checked) .grocery-name { color: var(--faint); text-decoration: line-through; }
+.grocery-amount { color: var(--muted); font-size: 12px; text-align: right; }
+.grocery-missing { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius); background: var(--yellow-soft); color: var(--yellow); font-size: 12px; }
 .meal-section {
   overflow: hidden;
   border: 1px solid var(--line-strong);
@@ -1014,6 +1045,30 @@ body.category-note-page .category-detail-actions { display: none; }
 .transfer-status.error { color: var(--red); }
 .transfer-status.success { color: var(--green); }
 
+/* Narrow windows and phones: Tasks page shows only done mark, who, and the task */
+@media (max-width: 1024px) {
+  .family-task-list { overflow: visible; }
+  .family-task-table { min-width: 0; }
+  .family-task-table thead { display: none; }
+  .family-task-table, .family-task-table tbody { display: block; }
+  .family-task-table tr.family-task-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 6px;
+    border-top: 1px solid var(--line);
+  }
+  .family-task-table tbody tr:first-child { border-top: 0; }
+  .family-task-table td { display: block; height: auto; padding: 0; border: 0; }
+  .family-task-table tr:hover td, .family-task-new-row td { background: transparent; }
+  .family-task-new-row { background: var(--subtle); }
+  .family-task-table td:nth-child(2), .family-task-table td:nth-child(4),
+  .family-task-table td:nth-child(5), .family-task-table td:nth-child(6) { display: none; }
+  .family-task-table .family-task-row:not(.family-task-new-row) td:nth-child(7) { display: none; }
+  .family-task-table .family-task-title { font-size: 14px; }
+}
+
 /* ============================================================
    Narrow screens
    ============================================================ */
@@ -1023,7 +1078,7 @@ body.category-note-page .category-detail-actions { display: none; }
     position: static;
     height: auto;
     gap: 8px;
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 8px;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 10px 8px;
     overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--line);
@@ -1107,42 +1162,6 @@ body.category-note-page .category-detail-actions { display: none; }
   /* Meals: one section per row */
   .meals-grid { grid-template-columns: 1fr; }
 
-  /* Tasks page: each task becomes a two-line card instead of a wide table */
-  .family-task-list { overflow: visible; }
-  .family-task-table { min-width: 0; table-layout: auto; }
-  .family-task-table thead { display: none; }
-  .family-task-table, .family-task-table tbody { display: block; }
-  .family-task-table tr.family-task-row {
-    display: grid;
-    grid-template-columns: 62px minmax(0, 1fr) 104px 52px 56px;
-    grid-template-areas:
-      "owner title title title actions"
-      "owner project date hours cost";
-    align-items: center;
-    column-gap: 4px;
-    row-gap: 2px;
-    padding: 6px 6px 6px 4px;
-    border-top: 1px solid var(--line);
-  }
-  .family-task-table tbody tr:first-child { border-top: 0; }
-  .family-task-table td { display: flex; align-items: center; height: auto; padding: 0; border: 0; }
-  .family-task-table tr:hover td, .family-task-new-row td { background: transparent; }
-  .family-task-new-row { background: var(--subtle); }
-  .family-task-table td:nth-child(1) { grid-area: owner; align-self: start; padding-top: 4px; }
-  .family-task-table td:nth-child(2) { grid-area: project; }
-  .family-task-table td:nth-child(3) { grid-area: title; }
-  .family-task-table td:nth-child(4) { grid-area: date; }
-  .family-task-table td:nth-child(5) { grid-area: hours; }
-  .family-task-table td:nth-child(6) { grid-area: cost; }
-  .family-task-table td:nth-child(7) { grid-area: actions; justify-content: flex-end; }
-  .family-task-table td:nth-child(5)::after { content: "h"; margin-left: 2px; color: var(--muted); font-size: 11px; }
-  .family-task-table td:nth-child(6)::before { content: "$"; margin-right: 2px; color: var(--muted); font-size: 11px; }
-  .family-task-table .family-task-title { font-weight: 500; }
-  .family-task-table .family-task-project { color: var(--muted); font-size: 12px; }
-  .family-task-table .family-task-hours, .family-task-table .family-task-cost { padding: 0 4px; font-size: 12px; }
-  .family-task-table .family-task-cost { text-align: left; }
-  .family-task-table td:nth-child(6) { padding-left: 8px; }
-  .family-task-table .family-task-date { padding: 0 6px; font-size: 12px; }
   .tracker-card .goal-progress-cell { width: 38px; }
   .tracker-card th, .tracker-card td { height: 32px; }
   .day-full { display: none; }
@@ -1166,6 +1185,42 @@ body.category-note-page .category-detail-actions { display: none; }
 }
 @media (max-width: 380px) {
   .app-switch-button { font-size: 12px; }
+}
+/* Phones: app-style layout — views in a bottom tab bar, a clean header on top */
+@media (max-width: 899px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .top-controls { justify-content: space-between; }
+  #week-select { width: 74px; }
+  .top-controls .app-switch {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    flex: none;
+    gap: 4px;
+    margin: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line-strong);
+    border-radius: 0;
+    background: rgba(255, 255, 255, .96);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .app-switch-button {
+    flex: 1 1 0;
+    min-height: 40px;
+    padding: 0 2px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .app-switch-button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: none; }
+  .top-bar > .people-nav-box { padding-top: 0; border-top: 0; }
+  .tab-container { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(52px, 1fr); gap: 4px; }
+  .tab { justify-content: center; min-height: 32px; border-radius: 8px; }
+  .tracker-card .card-head { display: none; }
 }
 </style>
 </head>
@@ -1320,7 +1375,45 @@ body.category-note-page .category-detail-actions { display: none; }
 <datalist id="family-task-date-options"><option value="Parked"></option></datalist>
 <div class="modal" id="meals-modal">
   <div class="modal-content meals-content">
+    <aside class="meals-side">
+      <div class="family-filter-block">
+        <div class="family-filter-title">Sections</div>
+        <button class="family-filter-pill" id="meals-edit-sections" type="button"><span>Edit sections</span><span class="filter-count">›</span></button>
+      </div>
+      <div class="family-filter-block">
+        <div class="family-filter-title">Shopping</div>
+        <button class="family-filter-pill" id="meals-grocery-open" type="button"><span>Grocery list</span><span class="filter-count" id="meals-grocery-count">0</span></button>
+      </div>
+    </aside>
     <div class="meals-grid" id="meals-grid"></div>
+  </div>
+</div>
+<div class="modal" id="meal-sections-modal">
+  <div class="modal-content meal-sections-content">
+    <h3 class="modal-title">Meal sections</h3>
+    <p class="transfer-note">Name each section, for example "Lunch – Boys", "Lunch – Wes" or "Snacks". Drag ⠿ to reorder.</p>
+    <div class="meal-section-list" id="meal-section-list"></div>
+    <div class="modal-actions">
+      <button class="btn" id="meal-section-add" type="button">Add section</button>
+      <span class="modal-actions-spacer"></span>
+      <button class="btn" id="meal-sections-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="meal-sections-save" type="button">Save</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="grocery-modal">
+  <div class="modal-content grocery-content">
+    <div class="meal-detail-head">
+      <h3 class="modal-title">Grocery list</h3>
+      <span class="meal-detail-when" id="grocery-week"></span>
+    </div>
+    <div class="grocery-list" id="grocery-list"></div>
+    <div class="modal-actions">
+      <span class="meal-copy-status" id="grocery-status" role="status" aria-live="polite"></span>
+      <button class="btn" id="grocery-close" type="button">Close</button>
+      <button class="btn" id="grocery-copy" type="button">Copy</button>
+      <button class="btn primary" id="grocery-download" type="button">Download</button>
+    </div>
   </div>
 </div>
 <div class="modal" id="meal-detail-modal">
@@ -4109,7 +4202,8 @@ function refreshCalendarTotals() {
 }
 
 /* ---- Meals: breakfast / lunch / dinner for the selected week ---- */
-const MEAL_TYPES = [{key:"breakfast", label:"Breakfast"}, {key:"lunch", label:"Lunch"}, {key:"dinner", label:"Dinner"}];
+const DEFAULT_MEAL_SECTIONS = [{key:"breakfast", label:"Breakfast"}, {key:"lunch", label:"Lunch"}, {key:"dinner", label:"Dinner"}];
+let mealSections = DEFAULT_MEAL_SECTIONS.map(section => ({...section}));
 let mealsData = {};
 let mealsWeek = null;
 let mealSaveTimer = null;
@@ -4118,6 +4212,10 @@ let activeMeal = null;
 // Stored next to the calendar documents so it uses the same household permissions.
 function mealsRef(weekKey = currentWeek) {
   return householdCollection("calendar").doc(`meals-${weekKey}`);
+}
+
+function mealSectionsRef() {
+  return householdCollection("calendar").doc("meals-config");
 }
 
 function mealEntry(day, type) {
@@ -4130,7 +4228,7 @@ function setMealEntry(day, type, patch) {
 }
 
 function mealTypeLabel(type) {
-  return MEAL_TYPES.find(item => item.key === type)?.label || "Meal";
+  return mealSections.find(item => item.key === type)?.label || "Meal";
 }
 
 function mealDayLabel(dayIndex) {
@@ -4143,6 +4241,13 @@ function mealDayLabel(dayIndex) {
 
 async function loadMeals() {
   mealsWeek = currentWeek;
+  try {
+    const config = await mealSectionsRef().get();
+    const saved = config.exists && Array.isArray(config.data().sections) ? config.data().sections.filter(section => section?.key && section?.label) : [];
+    mealSections = saved.length ? saved : DEFAULT_MEAL_SECTIONS.map(section => ({...section}));
+  } catch (error) {
+    console.error("Meal sections load failed", error);
+  }
   try {
     const doc = await mealsRef(mealsWeek).get();
     mealsData = doc.exists && doc.data().days ? doc.data().days : {};
@@ -4173,11 +4278,13 @@ function renderMeals() {
   const grid = document.getElementById("meals-grid");
   if (!grid) return;
   const isThisWeek = (mealsWeek || currentWeek) === getYearWeek();
-  grid.innerHTML = MEAL_TYPES.map(type => `<section class="meal-section"><div class="card-head"><span>${type.label}</span></div><div class="meal-list">${days.map((day, index) => {
+  grid.innerHTML = mealSections.map(type => `<section class="meal-section"><div class="card-head"><span>${type.label}</span></div><div class="meal-list">${days.map((day, index) => {
     const entry = mealEntry(index, type.key);
     const hasRecipe = String(entry.ingredients || "").trim() || String(entry.instructions || "").trim();
     return `<div class="meal-row${isThisWeek && index === todayIndex ? " today" : ""}"><span class="meal-day">${escapeHtml(mealDayLabel(index))}</span><input class="meal-name" type="text" value="${escapeAttr(entry.title || "")}" placeholder="Add ${type.label.toLowerCase()}" aria-label="${type.label} ${day}" data-meal-day="${index}" data-meal-type="${type.key}"><button class="mini-action meal-open${hasRecipe ? " has-recipe" : ""}" type="button" title="${hasRecipe ? "Ingredients and instructions" : "Add ingredients and instructions"}" aria-label="${type.label} ${day} recipe" data-meal-open-day="${index}" data-meal-open-type="${type.key}">${hasRecipe ? "☰" : "+"}</button></div>`;
   }).join("")}</div></section>`).join("");
+  const count = document.getElementById("meals-grocery-count");
+  if (count) count.textContent = String(groceryItems().reduce((sum, group) => sum + group.items.length, 0));
 }
 
 async function openMeals() {
@@ -4215,7 +4322,7 @@ async function saveMealDetail() {
 
 async function copyMealPrompt() {
   const name = document.getElementById("meal-detail-name").value.trim() || mealTypeLabel(activeMeal?.type);
-  const text = `Give me a simple family ${mealTypeLabel(activeMeal?.type).toLowerCase()} recipe for "${name}". First list the ingredients, one per line with amounts. Then give short numbered step-by-step instructions.`;
+  const text = `Give me a simple family recipe for "${name}" (${mealTypeLabel(activeMeal?.type)}). First list the ingredients, one per line with amounts. Then give short numbered step-by-step instructions.`;
   const status = document.getElementById("meal-copy-status");
   try {
     await navigator.clipboard.writeText(text);
@@ -4228,6 +4335,182 @@ async function copyMealPrompt() {
     helper.remove();
   }
   if (status) status.textContent = "Copied";
+}
+
+/* ---- Meal sections editor ---- */
+function mealSectionRow(section = {key:"", label:""}) {
+  return `<div class="meal-section-row" data-meal-section-row data-key="${escapeAttr(section.key)}"><span class="drag-handle meal-section-handle" draggable="true" title="Drag to reorder" aria-label="Drag to reorder">⠿</span><input type="text" value="${escapeAttr(section.label)}" placeholder="Section name" aria-label="Section name" data-meal-section-label><button class="mini-action delete" type="button" aria-label="Remove section" data-meal-section-remove>×</button></div>`;
+}
+
+function openMealSections() {
+  document.getElementById("meal-section-list").innerHTML = mealSections.map(mealSectionRow).join("");
+  openModal("meal-sections-modal");
+}
+
+function addMealSectionRow() {
+  const list = document.getElementById("meal-section-list");
+  list.insertAdjacentHTML("beforeend", mealSectionRow());
+  list.lastElementChild?.querySelector("input")?.focus();
+}
+
+function mealSectionHasEntries(key) {
+  return Object.values(mealsData || {}).some(day => {
+    const entry = day?.[key];
+    return entry && [entry.title, entry.ingredients, entry.instructions].some(value => String(value || "").trim());
+  });
+}
+
+async function saveMealSections() {
+  const rows = [...document.querySelectorAll("#meal-section-list [data-meal-section-row]")];
+  const used = new Set();
+  const sections = rows.map(row => {
+    const label = row.querySelector("[data-meal-section-label]").value.trim();
+    if (!label) return null;
+    let key = row.dataset.key || label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
+    while (used.has(key)) key = `${key}-2`;
+    used.add(key);
+    return {key, label};
+  }).filter(Boolean);
+  if (!sections.length) {
+    alert("Keep at least one meal section.");
+    return;
+  }
+  try {
+    await mealSectionsRef().set({sections, updatedAt:new Date()});
+  } catch (error) {
+    console.error("Meal sections save failed", error);
+    alert("Meal sections did not save. Check your connection and that this account belongs to the household.");
+    return;
+  }
+  mealSections = sections;
+  closeModal("meal-sections-modal");
+  renderMeals();
+}
+
+/* ---- Grocery list: every ingredient this week, grouped by type ---- */
+const GROCERY_CATEGORIES = [
+  ["Frozen", /\bfrozen\b|ice cream/],
+  ["Sauces & condiments", /\b(ketchup|mustard|mayo|mayonnaise|soy sauce|salsa|sauce|dressing|vinegar|oil|honey|syrup|jam|jelly|peanut butter|hummus|relish|sriracha|pesto)\b/],
+  ["Dairy & eggs", /\b(milk|cheese|cheddar|mozzarella|parmesan|butter|yogurt|yoghurt|cream|eggs?|sour cream|cottage cheese|half and half)\b/],
+  ["Spices & seasonings", /\b(salt|black pepper|ground pepper|peppercorns?|pepper flakes|cumin|paprika|oregano|cinnamon|chili powder|garlic powder|onion powder|seasoning|nutmeg|thyme|rosemary|bay leaf|bay leaves|vanilla|baking soda|baking powder|spices?|ginger powder|curry powder|italian herbs)\b/],
+  ["Bakery", /\b(bread|tortillas?|buns?|rolls?|bagels?|pita|croissants?|wraps?|english muffins?|naan|baguette)\b/],
+  ["Pantry", /\b(broth|stock|rice|pasta|spaghetti|noodles|macaroni|flour|sugar|beans|lentils|chickpeas|oats|oatmeal|cereal|canned|can of|tomato paste|crackers|chips|pretzels|nuts|almonds|walnuts|pecans|raisins|granola|cornstarch|breadcrumbs|chocolate chips|cocoa|quinoa|couscous|popcorn)\b/],
+  ["Meat & seafood", /\b(chicken|beef|pork|turkey|bacon|sausages?|ham|steak|fish|salmon|shrimp|tuna|cod|tilapia|lamb|meatballs|hot dogs?|pepperoni|salami|deli meat)\b/],
+  ["Produce", /\b(apples?|bananas?|lettuce|tomato(es)?|onions?|garlic|potato(es)?|carrots?|peppers?|spinach|broccoli|berries|strawberries|blueberries|raspberries|lemons?|limes?|avocados?|cucumbers?|celery|mushrooms?|cilantro|parsley|basil|mint|scallions?|green onions?|zucchini|corn|kale|cabbage|grapes|oranges?|pears?|peaches|melon|watermelon|pineapple|mango|squash|sweet potato(es)?|beans? sprouts|jalapeños?|jalapenos?|ginger|herbs|salad|fruit|veggies|vegetables)\b/],
+  ["Drinks", /\b(juice|coffee|tea|soda|sparkling water|lemonade|kombucha)\b/]
+];
+const GROCERY_UNITS = "cups?|c\\.|tablespoons?|tbsps?|tbs|teaspoons?|tsps?|pounds?|lbs?|ounces?|oz|grams?|g|kilograms?|kg|milliliters?|ml|liters?|l|cans?|packages?|pkgs?|packets?|cloves?|slices?|pinch(?:es)?|dash(?:es)?|bunch(?:es)?|heads?|sticks?|jars?|bottles?|bags?|boxes?|pints?|quarts?|gallons?|dozen|large|medium|small|whole";
+
+function parseIngredientLine(line) {
+  let text = String(line || "").replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, "").trim();
+  if (!text || /^(ingredients|instructions|directions|steps?)\s*:?$/i.test(text)) return null;
+  const match = text.match(new RegExp(`^((?:[\\d½¼¾⅓⅔⅛]+(?:[\\s./-]+[\\d½¼¾⅓⅔⅛]+)*\\s*)?(?:(?:${GROCERY_UNITS})\\.?\\s+)?)(?:of\\s+)?(.*)$`, "i"));
+  const amount = (match?.[1] || "").trim();
+  let name = (match?.[2] || text).replace(/\([^)]*\)/g, "").split(",")[0].trim();
+  if (!name) return null;
+  name = name.charAt(0).toUpperCase() + name.slice(1);
+  return {name, amount, key:name.toLowerCase().replace(/s\b/g, "").replace(/\s+/g, " ")};
+}
+
+function groceryCategory(name) {
+  const lower = String(name).toLowerCase();
+  return GROCERY_CATEGORIES.find(([, pattern]) => pattern.test(lower))?.[0] || "Other";
+}
+
+function groceryItems() {
+  const items = new Map();
+  days.forEach((day, dayIndex) => {
+    mealSections.forEach(section => {
+      const entry = mealEntry(dayIndex, section.key);
+      String(entry.ingredients || "").split(/\r?\n/).forEach(line => {
+        const parsed = parseIngredientLine(line);
+        if (!parsed) return;
+        const item = items.get(parsed.key) || {name:parsed.name, amounts:[], meals:new Set()};
+        if (parsed.amount) item.amounts.push(parsed.amount);
+        item.meals.add(entry.title || section.label);
+        items.set(parsed.key, item);
+      });
+    });
+  });
+  const order = ["Produce", "Meat & seafood", "Dairy & eggs", "Bakery", "Pantry", "Sauces & condiments", "Spices & seasonings", "Frozen", "Drinks", "Other"];
+  const groups = new Map(order.map(name => [name, []]));
+  [...items.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(item => groups.get(groceryCategory(item.name)).push(item));
+  return order.map(name => ({name, items:groups.get(name)})).filter(group => group.items.length);
+}
+
+function mealsMissingIngredients() {
+  const missing = [];
+  days.forEach((day, dayIndex) => mealSections.forEach(section => {
+    const entry = mealEntry(dayIndex, section.key);
+    if (String(entry.title || "").trim() && !String(entry.ingredients || "").trim()) missing.push(`${day} ${section.label}: ${entry.title.trim()}`);
+  }));
+  return missing;
+}
+
+function groceryWeekLabel() {
+  const start = dateFromWeekKey(mealsWeek || currentWeek);
+  if (!start) return formatYearWeek(mealsWeek || currentWeek);
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + 6);
+  const fmt = date => date.toLocaleDateString(undefined, {month:"short", day:"numeric", timeZone:"UTC"});
+  return `${formatYearWeek(mealsWeek || currentWeek, true)} · ${fmt(start)} – ${fmt(end)}`;
+}
+
+function groceryText() {
+  const groups = groceryItems();
+  const lines = [`Grocery list — ${groceryWeekLabel()}`, ""];
+  groups.forEach(group => {
+    lines.push(group.name.toUpperCase());
+    group.items.forEach(item => lines.push(`[ ] ${item.name}${item.amounts.length ? ` — ${item.amounts.join(" + ")}` : ""}`));
+    lines.push("");
+  });
+  const missing = mealsMissingIngredients();
+  if (missing.length) {
+    lines.push("NO INGREDIENTS ADDED YET");
+    missing.forEach(text => lines.push(`- ${text}`));
+  }
+  return lines.join("\r\n").trim();
+}
+
+function openGroceryList() {
+  const groups = groceryItems();
+  const missing = mealsMissingIngredients();
+  document.getElementById("grocery-week").textContent = groceryWeekLabel();
+  document.getElementById("grocery-status").textContent = "";
+  const list = document.getElementById("grocery-list");
+  list.innerHTML = groups.length
+    ? groups.map(group => `<section class="grocery-group"><div class="grocery-group-title">${escapeHtml(group.name)}<span>${group.items.length}</span></div>${group.items.map(item => `<label class="grocery-item"><input type="checkbox"><span class="grocery-name">${escapeHtml(item.name)}</span><span class="grocery-amount">${escapeHtml(item.amounts.join(" + "))}</span></label>`).join("")}</section>`).join("")
+    : `<div class="empty-state">No ingredients yet. Open a meal's recipe (+) and add ingredients, one per line.</div>`;
+  if (missing.length) list.insertAdjacentHTML("beforeend", `<div class="grocery-missing"><strong>No ingredients added yet</strong>${missing.map(text => `<div>${escapeHtml(text)}</div>`).join("")}</div>`);
+  openModal("grocery-modal");
+}
+
+function downloadGroceryList() {
+  const blob = new Blob(["" + groceryText()], {type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `grocery-list-${mealsWeek || currentWeek}.txt`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  document.getElementById("grocery-status").textContent = "Downloaded";
+}
+
+async function copyGroceryList() {
+  const text = groceryText();
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    document.body.appendChild(helper);
+    helper.select();
+    document.execCommand("copy");
+    helper.remove();
+  }
+  document.getElementById("grocery-status").textContent = "Copied";
 }
 
 async function openCalendar() {
@@ -4682,6 +4965,7 @@ function screenRailSelector(modalId) {
   if (modalId === "category-modal") return ".category-side";
   if (modalId === "tasks-modal") return ".family-tasks-side";
   if (modalId === "calendar-modal") return ".calendar-side";
+  if (modalId === "meals-modal") return ".meals-side";
   if (modalId === "settings-modal") return ".household-side";
   return "";
 }
@@ -5261,6 +5545,44 @@ document.getElementById("app-switch-meals").addEventListener("click", async () =
 document.getElementById("meal-detail-save").addEventListener("click", saveMealDetail);
 document.getElementById("meal-detail-close").addEventListener("click", () => { activeMeal = null; closeModal("meal-detail-modal"); });
 document.getElementById("meal-copy-prompt").addEventListener("click", copyMealPrompt);
+document.getElementById("meals-edit-sections").addEventListener("click", openMealSections);
+document.getElementById("meal-section-add").addEventListener("click", addMealSectionRow);
+document.getElementById("meal-sections-save").addEventListener("click", saveMealSections);
+document.getElementById("meal-sections-cancel").addEventListener("click", () => closeModal("meal-sections-modal"));
+document.getElementById("meals-grocery-open").addEventListener("click", openGroceryList);
+document.getElementById("grocery-close").addEventListener("click", () => closeModal("grocery-modal"));
+document.getElementById("grocery-copy").addEventListener("click", copyGroceryList);
+document.getElementById("grocery-download").addEventListener("click", downloadGroceryList);
+document.getElementById("meal-section-list").addEventListener("click", event => {
+  const remove = event.target.closest("[data-meal-section-remove]");
+  if (!remove) return;
+  const row = remove.closest("[data-meal-section-row]");
+  const label = row.querySelector("[data-meal-section-label]").value.trim() || "this section";
+  if (row.dataset.key && mealSectionHasEntries(row.dataset.key) && !confirm(`Remove "${label}"? Its meals this week will be hidden (they come back if you re-add a section with the same name).`)) return;
+  row.remove();
+});
+let draggedMealSection = null;
+document.getElementById("meal-section-list").addEventListener("dragstart", event => {
+  const handle = event.target.closest(".meal-section-handle");
+  if (!handle) return;
+  draggedMealSection = handle.closest("[data-meal-section-row]");
+  draggedMealSection.classList.add("dragging");
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", "section");
+});
+document.getElementById("meal-section-list").addEventListener("dragover", event => {
+  if (!draggedMealSection) return;
+  const target = event.target.closest("[data-meal-section-row]");
+  if (!target || target === draggedMealSection) return;
+  event.preventDefault();
+  const rect = target.getBoundingClientRect();
+  target.parentElement.insertBefore(draggedMealSection, event.clientY > rect.top + rect.height / 2 ? target.nextSibling : target);
+});
+document.getElementById("meal-section-list").addEventListener("drop", event => { if (draggedMealSection) event.preventDefault(); });
+document.getElementById("meal-section-list").addEventListener("dragend", () => {
+  draggedMealSection?.classList.remove("dragging");
+  draggedMealSection = null;
+});
 document.body.addEventListener("input", event => {
   const field = event.target.closest(".meal-name");
   if (!field) return;

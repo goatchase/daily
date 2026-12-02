@@ -1349,7 +1349,7 @@ body.category-note-page .category-detail-actions { display: none; }
   }
   .top-controls { align-items: center; gap: 8px; }
   .top-controls::before { order: 0; flex: 1; min-width: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  body[data-active-view="tracker"] .top-controls::before { content: "Tracker"; }
+  body[data-active-view="tracker"] .top-controls::before { content: "Routine"; }
   body[data-active-view="tasks"] .top-controls::before { content: "Tasks"; }
   body[data-active-view="calendar"] .top-controls::before { content: "Calendar"; }
   body[data-active-view="meals"] .top-controls::before { content: "Meals"; }
@@ -1601,6 +1601,122 @@ body.category-note-page .category-detail-actions { display: none; }
 .meal-ai-result { padding: 10px 12px; border-radius: var(--radius); font-size: 13px; }
 .meal-ai-result.success { background: var(--green-soft); color: var(--green); }
 .meal-ai-result.error { background: var(--red-soft); color: var(--red); }
+
+/* ---------- Activities ---------- */
+.activities-content > .activities-side { display: none; }
+.subpage-rail .activities-side { display: flex; flex-direction: column; gap: 12px; }
+.rail-hint { margin: 0; padding: 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.activities-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; align-items: start; }
+.activity-lists { display: flex; flex-direction: column; gap: 12px; }
+.activity-list, .activity-calendar {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+.activity-count-legend { gap: 6px; }
+.activity-count-legend span { width: 30px; text-align: center; font-size: 11px; }
+.activity-items { display: flex; flex-direction: column; }
+.activity-item {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) 30px 30px 24px;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 2px 6px 2px 12px;
+  border-top: 1px solid var(--line);
+  cursor: grab;
+  user-select: none;
+}
+.activity-items .activity-item:first-child { border-top: 0; }
+.activity-item:hover { background: var(--subtle); }
+.activity-item.picked { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.activity-item.unused .activity-name { color: var(--muted); }
+.activity-item .mini-action { width: 24px; height: 24px; opacity: 0; }
+.activity-item:hover .mini-action, .activity-item .mini-action:focus { opacity: 1; }
+.activity-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.activity-name { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.activity-count { display: grid; place-items: center; height: 20px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.activity-count.year { background: var(--gray-soft); color: var(--gray); }
+.activity-item.unused .activity-count { background: transparent; color: var(--faint); }
+.activity-add { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; padding: 6px 6px 6px 12px; border-top: 1px solid var(--line); background: var(--subtle); }
+.activity-add input { height: 28px; font-size: 13px; }
+
+/* Category colours (lists, calendar, suggestions) */
+.cat-core .activity-dot { background: #2563eb; }
+.cat-outings .activity-dot { background: #16a34a; }
+.cat-special .activity-dot { background: #d97706; }
+.activity-event.cat-core { background: #dbeafe; color: #1e40af; }
+.activity-event.cat-outings { background: #dcfce7; color: #166534; }
+.activity-event.cat-special { background: #fef3c7; color: #854d0e; }
+
+/* Month calendar */
+.activity-month-nav { display: flex; align-items: center; gap: 4px; }
+.activity-month-nav strong { min-width: 140px; text-align: center; font-size: 14px; }
+.activity-pick-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
+.activity-weekdays, .activity-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.activity-weekdays span { padding: 6px 8px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.activity-day {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 4px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.activity-day:nth-child(7n) { border-right: 0; }
+.activity-day.outside { background: var(--subtle); }
+.activity-day.outside .activity-date { color: var(--faint); }
+.activity-day.today .activity-date { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; }
+.activity-day.drop-target { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.activities-page:has(.activity-item.picked) .activity-day { cursor: copy; }
+.activities-page:has(.activity-item.picked) .activity-day:hover { background: var(--accent-soft); }
+.activity-date { padding: 0 2px; font-size: 12px; font-weight: 600; }
+.activity-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  padding: 0 2px 0 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: grab;
+}
+.activity-event-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-event button { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; opacity: 0; line-height: 1; }
+.activity-event:hover button, .activity-event button:focus { opacity: .8; }
+
+/* AI suggestions */
+.activity-ai-suggestions { display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow: auto; }
+.activity-ai-suggestions:empty { display: none; }
+.activity-ai-group .family-filter-title { padding: 0; }
+.activity-ai-option { display: grid; grid-template-columns: 16px 10px minmax(0, 1fr); align-items: start; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.activity-ai-option .activity-dot { margin-top: 4px; }
+.activity-ai-option small { display: block; color: var(--muted); font-size: 12px; }
+
+@media (min-width: 900px) {
+  .activities-layout { gap: 0; }
+  .activity-lists { gap: 0; border-right: 1px solid var(--line-strong); }
+  .activity-list, .activity-calendar { border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
+}
+@media (max-width: 899px) {
+  body[data-active-view="activities"] .top-controls::before { content: "Activities"; }
+  .activities-layout { grid-template-columns: 1fr; }
+  .activity-calendar { order: -1; }
+  .app-switch-button { font-size: 11px; }
+}
+@media (max-width: 600px) {
+  .activity-day { min-height: 64px; padding: 2px; }
+  .activity-event { height: 18px; padding: 0 4px; font-size: 10px; }
+  .activity-event button { display: none; }
+  .activity-month-nav strong { min-width: 0; font-size: 13px; }
+  .activity-weekdays span { padding: 4px; text-align: center; }
+}
 </style>
 </head>
 <body id="site-root" data-active-view="tracker">
@@ -1677,10 +1793,11 @@ body.category-note-page .category-detail-actions { display: none; }
       </div>
       <select id="week-select" aria-label="Week"></select>
       <nav class="app-switch" aria-label="Primary views">
-        <button class="app-switch-button active" id="app-switch-tracker" type="button" data-app-view="tracker">Tracker</button>
+        <button class="app-switch-button active" id="app-switch-tracker" type="button" data-app-view="tracker">Routine</button>
         <button class="app-switch-button" id="app-switch-tasks" type="button" data-app-view="tasks">Tasks</button>
         <button class="app-switch-button" id="app-switch-calendar" type="button" data-app-view="calendar">Calendar</button>
         <button class="app-switch-button" id="app-switch-meals" type="button" data-app-view="meals">Meals</button>
+        <button class="app-switch-button" id="app-switch-activities" type="button" data-app-view="activities">Activities</button>
         <button class="app-switch-button" id="tracker-summary-link" type="button" data-app-view="summary">Summary</button>
       </nav>
       </div>
@@ -1693,7 +1810,7 @@ body.category-note-page .category-detail-actions { display: none; }
   <div id="kid-views"></div>
     <div class="screen-view" id="screen-view">
       <div class="screen-bar">
-        <button class="btn" id="screen-back">Back to Tracker</button>
+        <button class="btn" id="screen-back">Back to Routine</button>
         <button class="btn subpage-options-toggle" id="subpage-options-toggle" type="button">Options</button>
         <span id="screen-title"></span>
       </div>
@@ -1861,6 +1978,40 @@ body.category-note-page .category-detail-actions { display: none; }
     </div>
   </div>
 </div>
+<div class="modal" id="activities-modal">
+  <div class="modal-content activities-content">
+    <aside class="activities-side">
+      <div class="family-filter-block">
+        <div class="family-filter-title">Ideas</div>
+        <button class="family-filter-pill" type="button" data-activity-ai-open><span>Suggest with AI</span><span class="filter-count">›</span></button>
+      </div>
+      <div class="family-filter-block">
+        <div class="family-filter-title">How to plan</div>
+        <p class="rail-hint">Drag an activity onto a day. On a phone, tap an activity, then tap a day.</p>
+        <p class="rail-hint">Bubbles show how often you've done each one this month and this year.</p>
+      </div>
+    </aside>
+    <div class="activities-page" id="activities-page"></div>
+  </div>
+</div>
+<div class="modal" id="activity-ai-modal">
+  <div class="modal-content meal-ai-content">
+    <h3 class="modal-title">Suggest new activities</h3>
+    <ol class="meal-ai-steps">
+      <li><strong>Copy the request</strong> — it includes all your lists and how often you do each — and paste it into ChatGPT, Claude, Copilot or Gemini.</li>
+      <li><strong>Paste the AI's whole reply</strong> below, press Read, then tick the ideas to add.</li>
+    </ol>
+    <div class="meal-ai-row"><button class="btn primary" id="activity-ai-copy" type="button">Copy request</button><span class="meal-copy-status" id="activity-ai-status" role="status" aria-live="polite"></span></div>
+    <label class="field">AI reply<textarea id="activity-ai-response" rows="6" placeholder="Paste the AI's full reply here"></textarea></label>
+    <div class="activity-ai-suggestions" id="activity-ai-suggestions"></div>
+    <div class="meal-ai-result" id="activity-ai-result" role="status" aria-live="polite"></div>
+    <div class="modal-actions">
+      <button class="btn" id="activity-ai-close" type="button">Close</button>
+      <button class="btn" id="activity-ai-read" type="button">Read</button>
+      <button class="btn primary" id="activity-ai-add" type="button" hidden>Add selected</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="calendar-modal">
   <div class="modal-content calendar-content">
     <aside class="calendar-side">
@@ -1939,7 +2090,7 @@ body.category-note-page .category-detail-actions { display: none; }
 
 <div class="modal" id="category-modal">
   <div class="modal-content category-config-content">
-    <h3 class="modal-title">Tracker Configuration</h3>
+    <h3 class="modal-title">Routine configuration</h3>
       <div class="category-config-layout">
       <aside class="category-side">
           <div class="category-nav-group family-filter-block">
@@ -3608,7 +3759,7 @@ function openCategoryDetail(key, kid = activeKid) {
   document.getElementById("category-detail-goal").value = Number(category.goal || 0);
   document.getElementById("category-detail-goal-period").value = category.goalPeriod === "daily" ? "daily" : "weekly";
   document.getElementById("category-save-status").textContent = "Saved";
-  openMainScreen("category-detail-modal", category.label, "Tracker");
+  openMainScreen("category-detail-modal", category.label, "Routine");
   document.body.classList.add("category-note-page");
   document.getElementById("kid-tabs").style.display = "";
 }
@@ -5394,6 +5545,251 @@ async function copyGroceryList() {
   document.getElementById("grocery-status").textContent = "Copied";
 }
 
+/* ---- Activities: lists by kind, a month calendar, and how often you do each ---- */
+const ACTIVITY_CATEGORIES = [
+  {key:"core", label:"Core activities", placeholder:"Add — workout, swim, tennis…"},
+  {key:"outings", label:"Fun outings", placeholder:"Add — putt-putt, skating…"},
+  {key:"special", label:"Special events", placeholder:"Add — Bears game, concert…"}
+];
+const DEFAULT_ACTIVITIES = [
+  ["core", "Workout"], ["core", "Swim"], ["core", "Tennis"],
+  ["outings", "Putt-putt"], ["outings", "Ice skating"],
+  ["special", "Bears game"]
+];
+let activityItems = [];
+let activityEvents = {};
+let activityMonth = (() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); })();
+let activityPicked = null;
+let activityDragItem = null;
+let activityDragEvent = null;
+let activityAiSuggestions = [];
+
+function activityConfigRef() {
+  return householdCollection("calendar").doc("activities-config");
+}
+function activityYearRef(year) {
+  return householdCollection("calendar").doc(`activities-${year}`);
+}
+function activityById(id) {
+  return activityItems.find(item => item.id === id);
+}
+async function loadActivityYear(year) {
+  if (activityEvents[year]) return;
+  try {
+    const doc = await activityYearRef(year).get();
+    activityEvents[year] = doc.exists && Array.isArray(doc.data().events) ? doc.data().events : [];
+  } catch (error) {
+    console.error("Activities load failed", error);
+    activityEvents[year] = [];
+  }
+}
+function activityGridDays() {
+  const first = new Date(activityMonth);
+  const start = addDays(first, -((first.getDay() + 6) % 7));
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+  const end = addDays(last, 6 - ((last.getDay() + 6) % 7));
+  const list = [];
+  for (let date = new Date(start); date <= end; date = addDays(date, 1)) list.push(new Date(date));
+  return list;
+}
+async function loadActivityGridYears() {
+  const grid = activityGridDays();
+  await Promise.all([...new Set([grid[0].getFullYear(), grid[grid.length - 1].getFullYear(), activityMonth.getFullYear()])].map(loadActivityYear));
+}
+async function loadActivities() {
+  try {
+    const doc = await activityConfigRef().get();
+    activityItems = doc.exists && Array.isArray(doc.data().items)
+      ? doc.data().items
+      : DEFAULT_ACTIVITIES.map(([category, name]) => ({id:makeId("act"), category, name}));
+  } catch (error) {
+    console.error("Activities load failed", error);
+    activityItems = activityItems.length ? activityItems : DEFAULT_ACTIVITIES.map(([category, name]) => ({id:makeId("act"), category, name}));
+  }
+  activityEvents = {};
+  await loadActivityGridYears();
+}
+async function saveActivityConfig() {
+  try {
+    await activityConfigRef().set({items:activityItems, updatedAt:new Date()});
+  } catch (error) {
+    console.error("Activities save failed", error);
+    alert("Activities did not save. Check your connection and that this account belongs to the household.");
+  }
+}
+async function saveActivityYear(year) {
+  try {
+    await activityYearRef(year).set({events:activityEvents[year] || [], updatedAt:new Date()});
+  } catch (error) {
+    console.error("Activities save failed", error);
+    alert("Activities did not save. Check your connection and that this account belongs to the household.");
+  }
+}
+function activityCounts(itemId) {
+  const year = activityMonth.getFullYear();
+  const prefix = `${year}-${String(activityMonth.getMonth() + 1).padStart(2, "0")}`;
+  const list = (activityEvents[year] || []).filter(event => event.itemId === itemId);
+  return {month:list.filter(event => event.date.startsWith(prefix)).length, year:list.length};
+}
+function activityMonthLabel() {
+  return activityMonth.toLocaleDateString(undefined, {month:"long", year:"numeric"});
+}
+function renderActivities() {
+  const root = document.getElementById("activities-page");
+  if (!root) return;
+  const monthShort = activityMonth.toLocaleDateString(undefined, {month:"short"});
+  const year = activityMonth.getFullYear();
+  const lists = ACTIVITY_CATEGORIES.map(category => {
+    const items = activityItems.filter(item => item.category === category.key).sort((a, b) => a.name.localeCompare(b.name));
+    const rows = items.map(item => {
+      const counts = activityCounts(item.id);
+      return `<div class="activity-item cat-${category.key}${activityPicked === item.id ? " picked" : ""}${counts.year ? "" : " unused"}" draggable="true" data-activity-item="${escapeAttr(item.id)}" title="Drag onto a day, or tap then tap a day"><span class="activity-dot"></span><span class="activity-name">${escapeHtml(item.name)}</span><span class="activity-count" title="${counts.month} time${counts.month === 1 ? "" : "s"} in ${escapeAttr(monthShort)}">${counts.month}</span><span class="activity-count year" title="${counts.year} time${counts.year === 1 ? "" : "s"} in ${year}">${counts.year}</span><button class="mini-action delete" type="button" aria-label="Remove ${escapeAttr(item.name)}" data-activity-remove="${escapeAttr(item.id)}">×</button></div>`;
+    }).join("");
+    return `<section class="activity-list cat-${category.key}"><div class="card-head"><span>${category.label}</span><span class="card-head-meta activity-count-legend"><span title="This month">${escapeHtml(monthShort)}</span><span title="This year">${year}</span></span></div><div class="activity-items">${rows || `<div class="empty-state">Nothing here yet.</div>`}</div><div class="activity-add"><input type="text" placeholder="${escapeAttr(category.placeholder)}" aria-label="Add to ${escapeAttr(category.label)}" data-activity-new="${category.key}"><button class="mini-action" type="button" aria-label="Add" data-activity-add="${category.key}">+</button></div></section>`;
+  }).join("");
+  const todayKey = dateKey(new Date());
+  const cells = activityGridDays().map(date => {
+    const key = dateKey(date);
+    const events = (activityEvents[date.getFullYear()] || []).filter(event => event.date === key && activityById(event.itemId));
+    const chips = events.map(event => {
+      const item = activityById(event.itemId);
+      return `<span class="activity-event cat-${item.category}" draggable="true" data-activity-event="${escapeAttr(event.id)}" title="${escapeAttr(item.name)} — drag to move"><span class="activity-event-name">${escapeHtml(item.name)}</span><button type="button" aria-label="Remove ${escapeAttr(item.name)} on ${key}" data-activity-event-remove="${escapeAttr(event.id)}">×</button></span>`;
+    }).join("");
+    return `<div class="activity-day${date.getMonth() !== activityMonth.getMonth() ? " outside" : ""}${key === todayKey ? " today" : ""}" data-activity-day="${key}"><span class="activity-date">${date.getDate()}</span>${chips}</div>`;
+  }).join("");
+  const pickedItem = activityById(activityPicked);
+  const hint = pickedItem ? `<div class="activity-pick-hint">Tap a day to add <strong>${escapeHtml(pickedItem.name)}</strong><button class="btn btn-small" type="button" data-activity-unpick>Done</button></div>` : "";
+  root.innerHTML = `<div class="activities-layout"><div class="activity-lists">${lists}</div><section class="activity-calendar"><div class="card-head"><span class="activity-month-nav"><button class="mini-action" type="button" aria-label="Previous month" data-activity-month="-1">‹</button><strong>${escapeHtml(activityMonthLabel())}</strong><button class="mini-action" type="button" aria-label="Next month" data-activity-month="1">›</button><button class="btn btn-small" type="button" data-activity-month="0">Today</button></span><span class="card-head-meta"><button class="btn btn-small" type="button" data-activity-ai-open>✨ Suggest with AI</button></span></div>${hint}<div class="activity-weekdays">${days.map(day => `<span>${day}</span>`).join("")}</div><div class="activity-grid">${cells}</div></section></div>`;
+}
+async function openActivities() {
+  await loadActivities();
+  renderActivities();
+  openMainScreen("activities-modal", "Activities");
+}
+async function addActivityEvent(itemId, key) {
+  const year = Number(key.slice(0, 4));
+  await loadActivityYear(year);
+  activityEvents[year] = [...activityEvents[year], {id:makeId("ev"), itemId, date:key}];
+  renderActivities();
+  await saveActivityYear(year);
+}
+function findActivityEvent(id) {
+  for (const [year, list] of Object.entries(activityEvents)) {
+    const event = list.find(item => item.id === id);
+    if (event) return {year:Number(year), event};
+  }
+  return null;
+}
+async function removeActivityEvent(id) {
+  const found = findActivityEvent(id);
+  if (!found) return;
+  activityEvents[found.year] = activityEvents[found.year].filter(item => item.id !== id);
+  renderActivities();
+  await saveActivityYear(found.year);
+}
+async function moveActivityEvent(id, key) {
+  const found = findActivityEvent(id);
+  if (!found || found.event.date === key) return;
+  const newYear = Number(key.slice(0, 4));
+  await loadActivityYear(newYear);
+  activityEvents[found.year] = activityEvents[found.year].filter(item => item.id !== id);
+  activityEvents[newYear] = [...activityEvents[newYear], {...found.event, date:key}];
+  renderActivities();
+  await Promise.all([...new Set([found.year, newYear])].map(saveActivityYear));
+}
+async function addActivityItem(category) {
+  const input = document.querySelector(`[data-activity-new="${category}"]`);
+  const name = input?.value.trim();
+  if (!name) return input?.focus();
+  if (activityItems.some(item => item.category === category && item.name.toLowerCase() === name.toLowerCase())) {
+    input.value = "";
+    return;
+  }
+  activityItems = [...activityItems, {id:makeId("act"), category, name}];
+  renderActivities();
+  document.querySelector(`[data-activity-new="${category}"]`)?.focus();
+  await saveActivityConfig();
+}
+async function removeActivityItem(id) {
+  const item = activityById(id);
+  if (!item || !confirm(`Remove "${item.name}" from your list? Days you already planned it stay in your history but are hidden.`)) return;
+  activityItems = activityItems.filter(entry => entry.id !== id);
+  if (activityPicked === id) activityPicked = null;
+  renderActivities();
+  await saveActivityConfig();
+}
+
+/* ---- Activity ideas from AI: copy the lists, paste suggestions back ---- */
+function activityAiRequest() {
+  const year = activityMonth.getFullYear();
+  const lists = Object.fromEntries(ACTIVITY_CATEGORIES.map(category => [category.key, activityItems
+    .filter(item => item.category === category.key)
+    .map(item => ({name:item.name, timesThisYear:activityCounts(item.id).year}))]));
+  return `We're a family (${kids.length} kid${kids.length === 1 ? "" : "s"} and parents) planning activities. Below are our current lists and how many times we've done each in ${year}.
+- "core" = regular activities we do often (workouts, swim lessons, sports).
+- "outings" = fun family outings.
+- "special" = special events (pro games, concerts, trips).
+
+Suggest 5 new ideas for each list that fit what we already enjoy, mixing in a few things we don't do yet. Keep each name short (2–4 words) and add one short reason. Don't repeat anything already on our lists.
+
+Reply with ONLY one JSON code block in exactly this shape:
+{"suggestions":[{"category":"core","name":"","why":""}]}
+
+Our lists:
+${JSON.stringify(lists, null, 2)}`;
+}
+function openActivityAi() {
+  activityAiSuggestions = [];
+  document.getElementById("activity-ai-status").textContent = "";
+  document.getElementById("activity-ai-suggestions").innerHTML = "";
+  document.getElementById("activity-ai-result").textContent = "";
+  document.getElementById("activity-ai-result").className = "meal-ai-result";
+  document.getElementById("activity-ai-add").hidden = true;
+  openModal("activity-ai-modal");
+}
+function readActivityAi() {
+  const result = document.getElementById("activity-ai-result");
+  let data;
+  try {
+    data = parseAiJson(document.getElementById("activity-ai-response").value);
+  } catch (error) {
+    result.className = "meal-ai-result error";
+    result.textContent = "Couldn't read that reply. Paste the AI's whole answer, including the JSON block it returned.";
+    return;
+  }
+  const existing = new Set(activityItems.map(item => `${item.category}|${item.name.toLowerCase()}`));
+  activityAiSuggestions = (Array.isArray(data.suggestions) ? data.suggestions : [])
+    .map(item => ({category:ACTIVITY_CATEGORIES.some(category => category.key === item.category) ? item.category : "outings", name:String(item.name || "").trim(), why:String(item.why || "").trim()}))
+    .filter(item => item.name && !existing.has(`${item.category}|${item.name.toLowerCase()}`));
+  const box = document.getElementById("activity-ai-suggestions");
+  result.className = "meal-ai-result";
+  result.textContent = "";
+  if (!activityAiSuggestions.length) {
+    box.innerHTML = "";
+    result.className = "meal-ai-result error";
+    result.textContent = "No new ideas found in that reply.";
+    return;
+  }
+  box.innerHTML = ACTIVITY_CATEGORIES.map(category => {
+    const rows = activityAiSuggestions.map((item, index) => ({item, index})).filter(({item}) => item.category === category.key);
+    if (!rows.length) return "";
+    return `<div class="activity-ai-group"><div class="family-filter-title">${category.label}</div>${rows.map(({item, index}) => `<label class="activity-ai-option cat-${category.key}"><input type="checkbox" checked data-activity-ai-index="${index}"><span class="activity-dot"></span><span><strong>${escapeHtml(item.name)}</strong>${item.why ? `<small>${escapeHtml(item.why)}</small>` : ""}</span></label>`).join("")}</div>`;
+  }).join("");
+  document.getElementById("activity-ai-add").hidden = false;
+}
+async function addActivityAiSelection() {
+  const picked = [...document.querySelectorAll("[data-activity-ai-index]:checked")].map(input => activityAiSuggestions[Number(input.dataset.activityAiIndex)]).filter(Boolean);
+  if (!picked.length) return;
+  activityItems = [...activityItems, ...picked.map(item => ({id:makeId("act"), category:item.category, name:item.name}))];
+  renderActivities();
+  await saveActivityConfig();
+  const result = document.getElementById("activity-ai-result");
+  result.className = "meal-ai-result success";
+  result.textContent = `Added ${picked.length} idea${picked.length === 1 ? "" : "s"} to your lists.`;
+  document.getElementById("activity-ai-suggestions").innerHTML = "";
+  document.getElementById("activity-ai-add").hidden = true;
+}
+
 async function openCalendar() {
   await Promise.all([loadCalendarData(), loadFamilyTasks()]);
   renderCalendar();
@@ -5810,7 +6206,7 @@ function closeModal(id) {
   document.getElementById(id).style.display = "none";
 }
 
-function openMainScreen(modalId, title, backLabel = "Tracker") {
+function openMainScreen(modalId, title, backLabel = "Routine") {
   showTrackerScreen(false);
   const modal = document.getElementById(modalId);
   const content = modal?.querySelector(".modal-content");
@@ -5825,7 +6221,7 @@ function openMainScreen(modalId, title, backLabel = "Tracker") {
   document.getElementById("screen-content").replaceChildren(content);
   moveCurrentScreenControlsToRail();
     document.body.classList.add("subpage-active");
-    setActiveAppView(modalId === "tasks-modal" ? "tasks" : modalId === "calendar-modal" ? "calendar" : modalId === "meals-modal" ? "meals" : modalId === "summary-modal" ? "summary" : modalId === "category-modal" ? "configuration" : "tracker");
+    setActiveAppView(modalId === "tasks-modal" ? "tasks" : modalId === "calendar-modal" ? "calendar" : modalId === "meals-modal" ? "meals" : modalId === "activities-modal" ? "activities" : modalId === "summary-modal" ? "summary" : modalId === "category-modal" ? "configuration" : "tracker");
     document.body.classList.remove("mobile-options-open");
     document.body.classList.remove("tracker-options-open");
     document.getElementById("tracker-options-toggle")?.setAttribute("aria-expanded", "false");
@@ -5848,6 +6244,7 @@ function screenRailSelector(modalId) {
   if (modalId === "tasks-modal") return ".family-tasks-side";
   if (modalId === "calendar-modal") return ".calendar-side";
   if (modalId === "meals-modal") return ".meals-side";
+  if (modalId === "activities-modal") return ".activities-side";
   if (modalId === "settings-modal") return ".household-side";
   return "";
 }
@@ -6419,6 +6816,85 @@ document.getElementById("app-switch-tracker").addEventListener("click", async ()
 document.getElementById("app-switch-tasks").addEventListener("click", async () => {
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
   await openFamilyTasks();
+});
+document.getElementById("app-switch-activities").addEventListener("click", async () => {
+  if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
+  await openActivities();
+});
+document.getElementById("activity-ai-copy").addEventListener("click", async () => {
+  await copyText(activityAiRequest());
+  document.getElementById("activity-ai-status").textContent = "Copied — paste it into your AI assistant";
+});
+document.getElementById("activity-ai-read").addEventListener("click", readActivityAi);
+document.getElementById("activity-ai-add").addEventListener("click", addActivityAiSelection);
+document.getElementById("activity-ai-close").addEventListener("click", () => closeModal("activity-ai-modal"));
+document.body.addEventListener("click", async event => {
+  if (event.target.closest("[data-activity-ai-open]")) return openActivityAi();
+  const page = event.target.closest("#activities-page");
+  if (!page) return;
+  const monthButton = event.target.closest("[data-activity-month]");
+  if (monthButton) {
+    const step = Number(monthButton.dataset.activityMonth);
+    const now = new Date();
+    activityMonth = step === 0 ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(activityMonth.getFullYear(), activityMonth.getMonth() + step, 1);
+    await loadActivityGridYears();
+    return renderActivities();
+  }
+  const removeEvent = event.target.closest("[data-activity-event-remove]");
+  if (removeEvent) return removeActivityEvent(removeEvent.dataset.activityEventRemove);
+  const removeItem = event.target.closest("[data-activity-remove]");
+  if (removeItem) return removeActivityItem(removeItem.dataset.activityRemove);
+  const addButton = event.target.closest("[data-activity-add]");
+  if (addButton) return addActivityItem(addButton.dataset.activityAdd);
+  if (event.target.closest("[data-activity-unpick]")) {
+    activityPicked = null;
+    return renderActivities();
+  }
+  const item = event.target.closest("[data-activity-item]");
+  if (item) {
+    activityPicked = activityPicked === item.dataset.activityItem ? null : item.dataset.activityItem;
+    return renderActivities();
+  }
+  const day = event.target.closest("[data-activity-day]");
+  if (day && activityPicked && !event.target.closest(".activity-event")) return addActivityEvent(activityPicked, day.dataset.activityDay);
+});
+document.body.addEventListener("keydown", event => {
+  const input = event.target.closest("[data-activity-new]");
+  if (input && event.key === "Enter") addActivityItem(input.dataset.activityNew);
+});
+document.body.addEventListener("dragstart", event => {
+  const item = event.target.closest?.("[data-activity-item]");
+  const placed = event.target.closest?.("[data-activity-event]");
+  if (!item && !placed) return;
+  activityDragItem = item ? item.dataset.activityItem : null;
+  activityDragEvent = placed ? placed.dataset.activityEvent : null;
+  event.dataTransfer.effectAllowed = item ? "copy" : "move";
+  event.dataTransfer.setData("text/plain", activityDragItem || activityDragEvent);
+});
+document.body.addEventListener("dragover", event => {
+  if (!activityDragItem && !activityDragEvent) return;
+  const day = event.target.closest?.("[data-activity-day]");
+  if (!day) return;
+  event.preventDefault();
+  document.querySelectorAll(".activity-day.drop-target").forEach(node => node !== day && node.classList.remove("drop-target"));
+  day.classList.add("drop-target");
+});
+document.body.addEventListener("drop", async event => {
+  if (!activityDragItem && !activityDragEvent) return;
+  const day = event.target.closest?.("[data-activity-day]");
+  event.preventDefault();
+  const itemId = activityDragItem;
+  const eventId = activityDragEvent;
+  activityDragItem = null;
+  activityDragEvent = null;
+  if (!day) return renderActivities();
+  if (itemId) await addActivityEvent(itemId, day.dataset.activityDay);
+  else if (eventId) await moveActivityEvent(eventId, day.dataset.activityDay);
+});
+document.body.addEventListener("dragend", () => {
+  activityDragItem = null;
+  activityDragEvent = null;
+  document.querySelectorAll(".activity-day.drop-target").forEach(node => node.classList.remove("drop-target"));
 });
 document.getElementById("app-switch-meals").addEventListener("click", async () => {
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();

@@ -1505,6 +1505,29 @@ body.category-note-page .category-detail-actions { display: none; }
   .menu-button { width: 32px; height: 32px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
   .menu-button:hover { background: var(--surface); }
 }
+
+/* ---------- Tracker: colour fills the whole cell (no pills) ---------- */
+.tracker-card td input[type="checkbox"], .tracker-card td input[type="number"] {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 32px;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.tracker-card td input[type="checkbox"]:checked, .tracker-card td input[type="checkbox"]:not(:checked):hover,
+.tracker-card td input[type="number"]:hover, .tracker-card td input[type="number"]:not(:placeholder-shown),
+.tracker-card td input[type="number"]:focus, .tracker-card td input[type="number"]:not(:placeholder-shown):focus { background: transparent; }
+.tracker-card tbody td:has(input[type="checkbox"]:checked) { background: var(--green-soft); color: var(--green); }
+.tracker-card tbody td:has(input[type="checkbox"][data-negative="true"]:checked) { background: var(--red-soft); }
+.tracker-card tbody td:has(input[type="checkbox"][data-negative="true"]:checked) input { color: var(--red); }
+.tracker-card tbody td:has(input[type="number"]:not(:placeholder-shown)) { background: var(--blue-soft); }
+.tracker-card tbody td:has(input:focus) { box-shadow: inset 0 0 0 2px var(--accent); }
+.tracker-card tbody tr:hover td:has(input:not(:checked):placeholder-shown), .tracker-card tbody tr:hover td:has(input[type="checkbox"]:not(:checked)) { background: var(--subtle); }
+.tracker-card td[class*="summary-goal-"], .tracker-card tbody tr:hover td[class*="summary-goal-"] { box-shadow: none; }
 </style>
 </head>
 <body id="site-root" data-active-view="tracker">

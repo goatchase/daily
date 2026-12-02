@@ -15,29 +15,29 @@
    ============================================================ */
 :root {
   color-scheme: light;
-  --bg: #eceef2;
+  --bg: #e9ebef;
   --head: #f6f7f9;
-  --grid-line: #dde1e6;
+  --grid-line: #d5d9df;
   --surface: #ffffff;
   --subtle: #f9fafb;
   --hover: #f1f3f5;
-  --ink: #1f2328;
-  --muted: #6b7280;
-  --faint: #9ca3af;
-  --line: #e5e7eb;
-  --line-strong: #d6d9de;
+  --ink: #111827;
+  --muted: #4b5260;
+  --faint: #7c8391;
+  --line: #dfe2e7;
+  --line-strong: #c8cdd4;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-soft: #eaf1ff;
   --ring: 0 0 0 3px rgba(37, 99, 235, .18);
 
-  --green: #15803d;  --green-soft: #dcfce7;
-  --blue: #1d4ed8;   --blue-soft: #dbeafe;
-  --yellow: #a16207; --yellow-soft: #fef3c7;
-  --orange: #c2410c; --orange-soft: #ffedd5;
-  --red: #b91c1c;    --red-soft: #fee2e2;
-  --purple: #7e22ce; --purple-soft: #f3e8ff;
-  --gray: #4b5563;   --gray-soft: #f3f4f6;
+  --green: #166534;  --green-soft: #dcfce7;
+  --blue: #1e40af;   --blue-soft: #dbeafe;
+  --yellow: #854d0e; --yellow-soft: #fef3c7;
+  --orange: #9a3412; --orange-soft: #ffedd5;
+  --red: #991b1b;    --red-soft: #fee2e2;
+  --purple: #6b21a8; --purple-soft: #f3e8ff;
+  --gray: #374151;   --gray-soft: #eef0f3;
 
   --radius: 12px;
   --radius-sm: 6px;
@@ -535,33 +535,36 @@ body.category-note-page #screen-back { display: inline-flex; }
 .task-list, .log-list { display: flex; flex-direction: column; }
 .task-item:last-child, .log-item:last-child { border-bottom: 0; }
 
-/* Every day label in the lists is the same centred pill */
-.task-item .day-chip, .log-item .day-chip, .task-inline-day {
-  justify-content: center;
-  width: 52px;
+/* Tags in the Tasks and Log lists: left-aligned pills in fixed columns */
+.task-item .day-chip, .log-item .day-chip, .task-inline-day, .task-item .task-source-chip, .log-type-chip {
+  justify-self: start;
+  justify-content: flex-start;
+  max-width: 100%;
   height: 22px;
-  padding: 0;
-  text-align: center;
-  text-align-last: center;
+  padding: 0 8px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .task-inline-day {
   -webkit-appearance: none;
   appearance: none;
+  field-sizing: content;
+  width: auto;
+  min-width: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--gray-soft);
-  color: var(--gray);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
 }
-.task-inline-day:hover { background: var(--line); }
 .task-inline-day:focus { box-shadow: var(--ring); }
 
-/* Task row: done | day | text | project, or drag + delete */
+/* Task row: done | day | project | task | drag + delete */
 .task-item {
   display: grid;
-  grid-template-columns: 16px 52px minmax(0, 1fr) auto;
+  grid-template-columns: 16px 48px 96px minmax(0, 1fr) 56px;
   align-items: center;
   gap: 8px;
   min-height: 34px;
@@ -569,9 +572,12 @@ body.category-note-page #screen-back { display: inline-flex; }
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
+.task-item .day-chip, .task-item .task-inline-day, .task-item .task-source-chip { display: inline-block; line-height: 22px; background: var(--blue-soft); color: var(--blue); }
+.task-item[data-task-source="family"] .day-chip, .task-item[data-task-source="family"] .task-source-chip { background: var(--purple-soft); color: var(--purple); }
+.task-item.done .day-chip, .task-item.done .task-inline-day, .task-item.done .task-source-chip { background: var(--gray-soft); color: var(--muted); }
 .task-item.dragging { opacity: .5; }
 .task-drag-handle { width: 24px; height: 28px; font-size: 14px; }
-.task-item:not(:hover) .task-drag-handle { opacity: .5; }
+.task-item:not(:hover) .task-drag-handle { opacity: .55; }
 .task-inline-text {
   height: 28px;
   margin-left: -8px;
@@ -580,25 +586,24 @@ body.category-note-page #screen-back { display: inline-flex; }
   background: transparent;
 }
 .task-inline-text:hover { background: var(--hover); }
-.task-item.done .task-inline-text { color: var(--faint); text-decoration: line-through; }
-.task-item > .task-row-actions, .task-item > .task-source-chip { justify-self: end; }
-.task-row-actions { display: flex; align-items: center; }
+.task-item.done .task-inline-text { color: var(--muted); text-decoration: line-through; }
+.task-row-actions { display: flex; align-items: center; justify-content: flex-end; }
 
 /* Log row: day | type | note | edit, outcome underneath the note */
 .log-item {
   display: grid;
-  grid-template-columns: 52px 76px minmax(0, 1fr) auto;
+  grid-template-columns: 48px 96px minmax(0, 1fr) auto;
   column-gap: 8px;
   align-items: center;
-  padding: 6px 8px 6px 12px;
+  padding: 6px 8px 6px 36px;
   border-bottom: 1px solid var(--line);
 }
 .log-main { display: contents; }
-.log-type-chip { justify-content: center; width: 76px; padding: 0 6px; }
+.log-item .day-chip, .log-type-chip { display: inline-block; line-height: 22px; }
 .log-copy { grid-column: 3; min-width: 0; }
 .log-main > .mini-action { grid-column: 4; grid-row: 1; }
 .log-main > .mini-action + .mini-action { grid-column: 5; }
-.log-item:has(.log-main > .mini-action) { grid-template-columns: 52px 76px minmax(0, 1fr) auto auto; }
+.log-item:has(.log-main > .mini-action) { grid-template-columns: 48px 96px minmax(0, 1fr) auto auto; }
 .log-outcome { grid-column: 3 / -1; margin-top: 2px; color: var(--muted); font-size: 12px; }
 .log-item.good .day-chip, .log-item.good .log-type-chip,
 .log-item.gratitude .day-chip, .log-item.gratitude .log-type-chip { background: var(--green-soft); color: var(--green); }
@@ -651,7 +656,7 @@ body.category-note-page #screen-back { display: inline-flex; }
 .family-task-list > .empty-state { padding: 12px 14px; }
 .family-task-table { min-width: 640px; font-size: 13px; }
 .family-task-table th, .family-task-table td { height: auto; padding: 2px 4px; vertical-align: middle; }
-.family-task-table th { height: 28px; color: var(--faint); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.family-task-table th { height: 28px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .family-task-table .ft-done { width: 36px; padding-left: 10px; }
 .family-task-table th.ft-title { padding-left: 10px; }
 .family-task-table .ft-project { width: 132px; }
@@ -915,6 +920,62 @@ textarea.family-task-cell { display: block; min-height: 28px; padding: 5px 6px; 
 .meal-detail-actions { align-items: center; margin-top: 4px; }
 .meal-detail-actions #meal-copy-prompt { margin-right: 0; }
 .meal-copy-status { margin-right: auto; color: var(--green); font-size: 12px; }
+
+/* ---------- Tracker: day row stays put while scrolling ---------- */
+.tracker-card { overflow: clip; }
+.tracker-card .table-scroll { overflow: visible; }
+.tracker-card thead th { position: sticky; top: 0; z-index: 3; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line-strong); }
+
+/* ---------- Tasks page: project summary card hugs its table ---------- */
+.family-task-section:has(#family-task-summary) { width: fit-content; max-width: 100%; }
+
+/* ---------- Meals table (wider screens) ---------- */
+.meals-grid.meals-table-mode { display: block; }
+.meal-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+.meal-table { width: 100%; min-width: 600px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px; }
+.meal-table th, .meal-table td { height: 38px; padding: 0 6px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); text-align: left; }
+.meal-table thead th {
+  height: 36px;
+  padding: 0 10px;
+  border-top: 0;
+  background: var(--head);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.meal-table th:first-child, .meal-table td:first-child { border-left: 0; }
+.meal-table .meal-day-head, .meal-table .meal-day { width: 92px; padding-left: 12px; }
+.meal-table .meal-day { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.meal-table tr.today th, .meal-table tr.today td { background: var(--accent-soft); }
+.meal-table tr.today .meal-day { color: var(--accent); font-weight: 600; }
+.meal-cell { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; gap: 2px; }
+.meal-cell .meal-name { width: 100%; margin-left: 0; }
+.meal-table .meal-open:not(.has-recipe) { opacity: 0; }
+.meal-table tr:hover .meal-open, .meal-table .meal-open:focus { opacity: 1; }
+
+/* ---------- Summary grouped by category ---------- */
+.metric-group + .metric-group { margin-top: 16px; }
+.metric-group-title { margin: 0 0 8px 2px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.summary-table tr.group-row th {
+  height: 24px;
+  padding-left: 8px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  background: #eef0f3;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.summary-table tr.group-row + tr td { border-top: 0; }
 
 /* ---------- Summary charts (metric cards) ---------- */
 .summary-view-toggle { display: inline-flex; gap: 2px; margin-bottom: 10px; padding: 2px; border-radius: 8px; background: #dfe2e7; }
@@ -1275,6 +1336,14 @@ body.category-note-page .category-detail-actions { display: none; }
   }
   .app-switch-button:hover { background: transparent; }
   .app-switch-button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: none; }
+}
+/* Phones: narrower tag columns so the task and note text get the room */
+@media (max-width: 560px) {
+  .task-item { grid-template-columns: 16px 40px 64px minmax(0, 1fr) 48px; gap: 6px; padding-left: 10px; }
+  .task-item .day-chip, .task-item .task-inline-day, .task-item .task-source-chip, .log-item .day-chip, .log-type-chip { padding: 0 6px; font-size: 11px; }
+  .log-item { grid-template-columns: 40px 64px minmax(0, 1fr) auto; column-gap: 6px; padding-left: 32px; }
+  .log-item:has(.log-main > .mini-action) { grid-template-columns: 40px 64px minmax(0, 1fr) auto auto; }
+  .task-drag-handle { width: 18px; }
 }
 </style>
 </head>
@@ -2201,7 +2270,7 @@ function buildTables() {
       const kidCategories = groupCategoriesByUserOrder(categoriesForKid(kid));
     const showProgressColumn = kidCategories.some(category => category.showProgress);
     const columnCount = days.length + 1 + (showProgressColumn ? 1 : 0);
-    let html = `<div class="tracker-workspace"><section class="tracker-board-section"><div class="tracker-card"><div class="card-head"><span>${escapeHtml(memberLabel(kid))}</span><span class="card-head-meta">Week total <span class="rank-circle" id="${kid}-week-total">$0</span></span></div><div class="table-scroll"><table><thead><tr><th></th>`;
+    let html = `<div class="tracker-workspace"><section class="tracker-board-section"><div class="tracker-card"><div class="table-scroll"><table><thead><tr><th></th>`;
     days.forEach((day, i) => {
       const highlight = i === todayIndex ? "current-day" : "";
       html += `<th class="${highlight}" data-kid="${kid}" data-day="${i}" data-day-cell="${i}"><span class="day-head"><span class="day-full">${day}</span><span class="day-short">${day.slice(0,1)}</span><span class="note-dots" id="${kid}-dots-${i}"></span></span></th>`;
@@ -2719,20 +2788,27 @@ function detailedSummaryGoal(category, bucket = "week") {
   return goal;
 }
 
+function summaryGroups(categories) {
+  const groups = [];
+  groupCategoriesByUserOrder(categories).forEach(category => {
+    const name = (category.group || "").trim() || "Other";
+    if (!groups.length || groups[groups.length - 1].name !== name) groups.push({name, items:[]});
+    groups[groups.length - 1].items.push(category);
+  });
+  return groups;
+}
+
 function renderDetailedSummary(kid, detail) {
   const categories = detail.categories?.length ? detail.categories : summaryCategoriesForKid(kid);
   const bucket = detail.bucket || "week";
   let head = `<tr><th>Item</th><th>Type</th><th>Goal</th>`;
   detail.labels.forEach(label => { head += `<th>${label}</th>`; });
   head += `</tr>`;
-  let previousGroup = "";
-  const body = categories.map(category => {
-    const group = category.group || "";
-    const groupClass = group && group !== previousGroup ? "group-start" : "";
-    previousGroup = group;
+  const columnCount = 3 + detail.labels.length;
+  const body = summaryGroups(categories).map(group => `<tr class="group-row"><th colspan="${columnCount}">${escapeHtml(group.name)}</th></tr>` + group.items.map(category => {
     const goalType = category.goalType === "min" ? "Min" : "Max";
     const adjustedGoal = detailedSummaryGoal(category, bucket);
-    let html = `<tr class="${groupClass}"><td>${escapeHtml(category.label)}</td><td>${goalType}</td><td>${formatRawValue(adjustedGoal)}</td>`;
+    let html = `<tr><td>${escapeHtml(category.label)}</td><td>${goalType}</td><td>${formatRawValue(adjustedGoal)}</td>`;
     detail.labels.forEach(label => {
       const bucket = detail.buckets[label];
       const entryCount = bucket.values[`${category.key}__count`] || 0;
@@ -2748,7 +2824,7 @@ function renderDetailedSummary(kid, detail) {
     });
     html += `</tr>`;
     return html;
-  }).join("");
+  }).join("")).join("");
   return `<div class="summary-table-wrap"><table class="summary-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 }
 
@@ -2879,7 +2955,7 @@ function renderDetailedSummaryChart(kid, detail) {
   const categories = detail.categories?.length ? detail.categories : summaryCategoriesForKid(kid);
   const bucket = detail.bucket || "week";
   const labels = detail.labels.slice().reverse();
-  const cards = categories.map(category => {
+  const cardFor = category => {
     const adjustedGoal = detailedSummaryGoal(category, bucket);
     const daily = category.goalPeriod === "daily";
     const periodCategory = daily ? category : {...category, goal:adjustedGoal};
@@ -2897,8 +2973,8 @@ function renderDetailedSummaryChart(kid, detail) {
     const ring = latest ? summaryRing(latest.percent, latest.color) : summaryRing(0, "var(--faint)");
     const note = latest ? `${escapeHtml(latest.label)}${adjustedGoal > 0 ? ` · ${Math.round(latest.percent)}% of goal` : ""}` : "No entries yet";
     return `<article class="metric-card"><div class="metric-top"><div class="metric-text"><div class="metric-title">${escapeHtml(category.label)}</div><div class="metric-value">${latest ? `${escapeHtml(latest.text)}<span class="metric-unit">${escapeHtml(goalText)}</span>` : "—"}</div><div class="metric-note">${note}</div></div>${ring}</div>${summaryBars(points, adjustedGoal)}</article>`;
-  }).join("");
-  return `<div class="metric-grid">${cards}</div>`;
+  };
+  return summaryGroups(categories).map(group => `<section class="metric-group"><h4 class="metric-group-title">${escapeHtml(group.name)}</h4><div class="metric-grid">${group.items.map(cardFor).join("")}</div></section>`).join("");
 }
 
 function renderOverallSummaryChart(summary) {
@@ -3039,13 +3115,14 @@ function renderTaskList(kid) {
   list.innerHTML = items.map((item, index) => {
     const done = item.done ? "done" : "";
     const checked = item.done ? "checked" : "";
+    const projectChip = `<span class="task-source-chip" title="${item.source === "family" ? "From the Tasks page" : "Weekly task"}">${escapeHtml(item.project || "General")}</span>`;
     const actions = item.source === "family"
-      ? `<span class="task-source-chip" title="From the Tasks page">${escapeHtml(item.project || "General")}</span>`
+      ? `<span class="task-row-actions"></span>`
       : `<div class="task-row-actions"><span class="drag-handle task-drag-handle" draggable="true" title="Drag to reorder" aria-label="Drag to reorder" data-task-kid="${kid}" data-task-id="${item.id}">⠿</span><button class="mini-action delete" title="Delete" aria-label="Delete task" data-delete-task="${kid}" data-task-id="${item.id}">×</button></div>`;
     const dayControl = item.source === "family"
       ? `<span class="day-chip" title="Due ${escapeAttr(item.endDate || "")}">${escapeHtml(days[Number(item.day)]?.slice(0, 3) || "")}</span>`
       : `<select class="task-inline-day" aria-label="Task day" data-auto-task-field="day" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayOptions(Number(item.day))}</select>`;
-    return `<div class="task-item ${done}" data-task-source="${item.source}" data-task-id="${item.id}" data-task-day="${Number(item.day)}"><input class="task-toggle" type="checkbox" ${checked} aria-label="Done" data-toggle-task="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayControl}<input class="task-inline-text" value="${escapeAttr(item.text || "")}" aria-label="Task text" data-auto-task-field="text" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${actions}</div>`;
+    return `<div class="task-item ${done}" data-task-source="${item.source}" data-task-id="${item.id}" data-task-day="${Number(item.day)}"><input class="task-toggle" type="checkbox" ${checked} aria-label="Done" data-toggle-task="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayControl}${projectChip}<input class="task-inline-text" value="${escapeAttr(item.text || "")}" aria-label="Task text" data-auto-task-field="text" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${actions}</div>`;
   }).join("");
 }
 
@@ -4325,11 +4402,20 @@ function scheduleMealSave() {
   mealSaveTimer = setTimeout(saveMeals, 600);
 }
 
+const mealsPhoneQuery = window.matchMedia("(max-width: 899px)");
+function mealCellHtml(index, type) {
+  const entry = mealEntry(index, type.key);
+  const hasRecipe = String(entry.ingredients || "").trim() || String(entry.instructions || "").trim();
+  return `<input class="meal-name" type="text" value="${escapeAttr(entry.title || "")}" placeholder="Add" aria-label="${type.label} ${days[index]}" data-meal-day="${index}" data-meal-type="${type.key}"><button class="mini-action meal-open${hasRecipe ? " has-recipe" : ""}" type="button" title="${hasRecipe ? "Ingredients and instructions" : "Add ingredients and instructions"}" aria-label="${type.label} ${days[index]} recipe" data-meal-open-day="${index}" data-meal-open-type="${type.key}">${hasRecipe ? "☰" : "+"}</button>`;
+}
 function renderMeals() {
   const grid = document.getElementById("meals-grid");
   if (!grid) return;
   const isThisWeek = (mealsWeek || currentWeek) === getYearWeek();
-  grid.innerHTML = mealSections.map(type => `<section class="meal-section"><div class="card-head"><span>${type.label}</span></div><div class="meal-list">${days.map((day, index) => {
+  grid.classList.toggle("meals-table-mode", !mealsPhoneQuery.matches);
+  if (!mealsPhoneQuery.matches) {
+    grid.innerHTML = `<div class="meal-table-wrap"><table class="meal-table"><thead><tr><th class="meal-day-head"></th>${mealSections.map(type => `<th>${escapeHtml(type.label)}</th>`).join("")}</tr></thead><tbody>${days.map((day, index) => `<tr class="${isThisWeek && index === todayIndex ? "today" : ""}"><th class="meal-day">${escapeHtml(mealDayLabel(index))}</th>${mealSections.map(type => `<td><div class="meal-cell">${mealCellHtml(index, type)}</div></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  } else grid.innerHTML = mealSections.map(type => `<section class="meal-section"><div class="card-head"><span>${type.label}</span></div><div class="meal-list">${days.map((day, index) => {
     const entry = mealEntry(index, type.key);
     const hasRecipe = String(entry.ingredients || "").trim() || String(entry.instructions || "").trim();
     return `<div class="meal-row${isThisWeek && index === todayIndex ? " today" : ""}"><span class="meal-day">${escapeHtml(mealDayLabel(index))}</span><input class="meal-name" type="text" value="${escapeAttr(entry.title || "")}" placeholder="Add ${type.label.toLowerCase()}" aria-label="${type.label} ${day}" data-meal-day="${index}" data-meal-type="${type.key}"><button class="mini-action meal-open${hasRecipe ? " has-recipe" : ""}" type="button" title="${hasRecipe ? "Ingredients and instructions" : "Add ingredients and instructions"}" aria-label="${type.label} ${day} recipe" data-meal-open-day="${index}" data-meal-open-type="${type.key}">${hasRecipe ? "☰" : "+"}</button></div>`;
@@ -4745,7 +4831,7 @@ function familyTaskDraftRow(personColors) {
   const who = lastFamilyTaskWho();
   const endDate = new Date().toISOString().slice(0, 10);
   const colorClass = `status-${taskStatusForDate(endDate)}`;
-  return `<tr class="family-task-row family-task-new-row ${colorClass}" data-family-task-new-row><td class="ft-done"><span class="family-task-check-placeholder" aria-hidden="true">+</span></td><td class="ft-title"><textarea class="family-task-cell family-task-title" id="new-family-task-title" rows="1" placeholder="New task" aria-label="New task name"></textarea></td><td class="ft-project"><input class="family-task-cell family-task-project" id="new-family-task-project" value="" placeholder="Project" aria-label="New task project"></td><td class="ft-who">${familyTaskWhoControl([who], personColors, "", true)}</td><td class="ft-date"><span class="family-task-date-wrap"><input class="family-task-cell family-task-date" id="new-family-task-end" type="text" list="family-task-date-options" placeholder="MM/DD" aria-label="New task date" value="${escapeAttr(formatShortDate(endDate))}"><span class="family-task-calendar-button">▦<input class="family-task-date-picker" id="new-family-task-date-picker" type="date" value="${escapeAttr(endDate)}" aria-label="Choose new task date"></span></span></td><td class="ft-hours"><input class="family-task-cell family-task-hours" id="new-family-task-hours" type="number" min="0" step="1" placeholder="0" aria-label="New task time in hours"></td><td class="ft-cost"><input class="family-task-cell family-task-cost" id="new-family-task-cost" type="number" min="0" step="1" placeholder="0" aria-label="New task cost"></td><td class="ft-actions"><div class="family-task-new-actions"><button class="mini-action" data-save-new-family-task aria-label="Save new task" title="Save task">✓</button></div></td></tr>`;
+  return `<tr class="family-task-row family-task-new-row ${colorClass}" data-family-task-new-row><td class="ft-done"><span class="family-task-check-placeholder" aria-hidden="true">+</span></td><td class="ft-who">${familyTaskWhoControl([who], personColors, "", true)}</td><td class="ft-title"><textarea class="family-task-cell family-task-title" id="new-family-task-title" rows="1" placeholder="New task" aria-label="New task name"></textarea></td><td class="ft-project"><input class="family-task-cell family-task-project" id="new-family-task-project" value="" placeholder="Project" aria-label="New task project"></td><td class="ft-date"><span class="family-task-date-wrap"><input class="family-task-cell family-task-date" id="new-family-task-end" type="text" list="family-task-date-options" placeholder="MM/DD" aria-label="New task date" value="${escapeAttr(formatShortDate(endDate))}"><span class="family-task-calendar-button">▦<input class="family-task-date-picker" id="new-family-task-date-picker" type="date" value="${escapeAttr(endDate)}" aria-label="Choose new task date"></span></span></td><td class="ft-hours"><input class="family-task-cell family-task-hours" id="new-family-task-hours" type="number" min="0" step="1" placeholder="0" aria-label="New task time in hours"></td><td class="ft-cost"><input class="family-task-cell family-task-cost" id="new-family-task-cost" type="number" min="0" step="1" placeholder="0" aria-label="New task cost"></td><td class="ft-actions"><div class="family-task-new-actions"><button class="mini-action" data-save-new-family-task aria-label="Save new task" title="Save task">✓</button></div></td></tr>`;
 }
 function resizeFamilyTaskTitle(field) {
   if (!field) return;
@@ -4834,9 +4920,9 @@ function renderFamilyTaskList() {
       const colorClass = `status-${taskStatusForDate(task.endDate)}`;
       const assignees = taskAssignees(task.who).length ? taskAssignees(task.who) : [kids[0]];
       const dateLabel = taskHasDate(task.endDate) ? formatShortDate(task.endDate) : "Parked";
-      return `<tr class="family-task-row ${colorClass} ${task.completed ? "complete" : ""} ${task.groupStart ? "group-start" : ""}" data-family-task-row="${task.id}"><td class="ft-done">${completeAction}</td><td class="ft-title"><textarea class="family-task-cell family-task-title" data-family-task-field="title" data-task-id="${task.id}" rows="1" placeholder="Task">${escapeHtml(task.title || "")}</textarea></td><td class="ft-project"><input class="family-task-cell family-task-project" data-family-task-field="project" data-task-id="${task.id}" value="${escapeAttr(task.project || "")}" placeholder="Project"></td><td class="ft-who">${familyTaskWhoControl(assignees, personColors, task.id)}</td><td class="ft-date"><span class="family-task-date-wrap"><input class="family-task-cell family-task-date" type="text" list="family-task-date-options" placeholder="Parked" data-family-task-field="endDate" data-task-id="${task.id}" data-stored-date="${escapeAttr(task.endDate || "")}" value="${escapeAttr(dateLabel)}"><span class="family-task-calendar-button">▦<input class="family-task-date-picker" type="date" data-family-task-date-picker data-task-id="${task.id}" value="${escapeAttr(parseShortDate(task.endDate || ""))}" aria-label="Choose task date"></span></span></td><td class="ft-hours"><input class="family-task-cell family-task-hours" type="number" min="0" step="1" data-family-task-field="hours" data-task-id="${task.id}" value="${escapeAttr(Math.round(Number(task.hours) || 0))}" placeholder="0" aria-label="Task time in hours"></td><td class="ft-cost"><input class="family-task-cell family-task-cost" type="number" min="0" step="1" data-family-task-field="cost" data-task-id="${task.id}" value="${escapeAttr(Math.round(Number(task.cost) || 0))}" placeholder="0" aria-label="Task cost"></td><td class="ft-actions"><div class="family-task-actions">${noteIcon}<button class="mini-action delete" data-delete-family-task="${task.id}" aria-label="Delete task" title="Delete">×</button></div></td></tr>`;
+      return `<tr class="family-task-row ${colorClass} ${task.completed ? "complete" : ""} ${task.groupStart ? "group-start" : ""}" data-family-task-row="${task.id}"><td class="ft-done">${completeAction}</td><td class="ft-who">${familyTaskWhoControl(assignees, personColors, task.id)}</td><td class="ft-title"><textarea class="family-task-cell family-task-title" data-family-task-field="title" data-task-id="${task.id}" rows="1" placeholder="Task">${escapeHtml(task.title || "")}</textarea></td><td class="ft-project"><input class="family-task-cell family-task-project" data-family-task-field="project" data-task-id="${task.id}" value="${escapeAttr(task.project || "")}" placeholder="Project"></td><td class="ft-date"><span class="family-task-date-wrap"><input class="family-task-cell family-task-date" type="text" list="family-task-date-options" placeholder="Parked" data-family-task-field="endDate" data-task-id="${task.id}" data-stored-date="${escapeAttr(task.endDate || "")}" value="${escapeAttr(dateLabel)}"><span class="family-task-calendar-button">▦<input class="family-task-date-picker" type="date" data-family-task-date-picker data-task-id="${task.id}" value="${escapeAttr(parseShortDate(task.endDate || ""))}" aria-label="Choose task date"></span></span></td><td class="ft-hours"><input class="family-task-cell family-task-hours" type="number" min="0" step="1" data-family-task-field="hours" data-task-id="${task.id}" value="${escapeAttr(Math.round(Number(task.hours) || 0))}" placeholder="0" aria-label="Task time in hours"></td><td class="ft-cost"><input class="family-task-cell family-task-cost" type="number" min="0" step="1" data-family-task-field="cost" data-task-id="${task.id}" value="${escapeAttr(Math.round(Number(task.cost) || 0))}" placeholder="0" aria-label="Task cost"></td><td class="ft-actions"><div class="family-task-actions">${noteIcon}<button class="mini-action delete" data-delete-family-task="${task.id}" aria-label="Delete task" title="Delete">×</button></div></td></tr>`;
     };
-    const renderTable = (rows, includeDraft = false) => `<table class="family-task-table"><thead><tr class="family-task-header"><th class="ft-done"></th><th class="ft-title">Task</th><th class="ft-project">Project</th><th class="ft-who">Who</th><th class="ft-date">Date</th><th class="ft-hours">Hours</th><th class="ft-cost">Cost</th><th class="ft-actions"></th></tr></thead><tbody>${includeDraft ? familyTaskDraftRow(personColors) : ""}${rows}</tbody></table>`;
+    const renderTable = (rows, includeDraft = false) => `<table class="family-task-table"><thead><tr class="family-task-header"><th class="ft-done"></th><th class="ft-who">Who</th><th class="ft-title">Task</th><th class="ft-project">Project</th><th class="ft-date">Date</th><th class="ft-hours">Hours</th><th class="ft-cost">Cost</th><th class="ft-actions"></th></tr></thead><tbody>${includeDraft ? familyTaskDraftRow(personColors) : ""}${rows}</tbody></table>`;
   const sortTasks = tasks => tasks.slice().sort((a, b) => {
     for (const field of familyTaskOrderBy) {
       const valueA = taskOrderValue(a, field);
@@ -5598,6 +5684,7 @@ document.getElementById("meal-detail-save").addEventListener("click", saveMealDe
 document.getElementById("meal-detail-close").addEventListener("click", () => { activeMeal = null; closeModal("meal-detail-modal"); });
 document.getElementById("meal-copy-prompt").addEventListener("click", copyMealPrompt);
 document.getElementById("meals-edit-sections").addEventListener("click", openMealSections);
+mealsPhoneQuery.addEventListener("change", () => { if (document.body.dataset.activeView === "meals") renderMeals(); });
 document.getElementById("meal-section-add").addEventListener("click", addMealSectionRow);
 document.getElementById("meal-sections-save").addEventListener("click", saveMealSections);
 document.getElementById("meal-sections-cancel").addEventListener("click", () => closeModal("meal-sections-modal"));

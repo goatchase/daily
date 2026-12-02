@@ -25,7 +25,7 @@
   --muted: #6b7280;
   --faint: #9ca3af;
   --line: #e5e7eb;
-  --line-strong: #d1d5db;
+  --line-strong: #d6d9de;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-soft: #eaf1ff;
@@ -39,7 +39,7 @@
   --purple: #7e22ce; --purple-soft: #f3e8ff;
   --gray: #4b5563;   --gray-soft: #f3f4f6;
 
-  --radius: 10px;
+  --radius: 12px;
   --radius-sm: 6px;
   --control: 30px;
   --rail: 196px;
@@ -491,7 +491,6 @@ body.category-note-page #screen-back { display: inline-flex; }
 }
 .tracker-card td input[type="checkbox"]::before { content: attr(data-count); }
 .tracker-card td input[type="checkbox"][data-count="0"]::before { content: ""; }
-.tracker-card td input[type="checkbox"][data-count="1"]::before { content: "\2713"; }
 .tracker-card td input[type="checkbox"]:checked { background: var(--green-soft); }
 .tracker-card td input[type="checkbox"][data-negative="true"]:checked { background: var(--red-soft); color: var(--red); }
 .tracker-card td input[type="checkbox"]:not(:checked):hover { background: var(--hover); }
@@ -559,19 +558,19 @@ body.category-note-page #screen-back { display: inline-flex; }
 .task-inline-day:hover { background: var(--line); }
 .task-inline-day:focus { box-shadow: var(--ring); }
 
-/* Task row: handle | done | day | text | project or delete */
+/* Task row: done | day | text | project, or drag + delete */
 .task-item {
   display: grid;
-  grid-template-columns: 16px 16px 52px minmax(0, 1fr) auto;
+  grid-template-columns: 16px 52px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-height: 34px;
-  padding: 3px 8px 3px 6px;
+  padding: 3px 8px 3px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
 .task-item.dragging { opacity: .5; }
-.task-drag-handle { width: 16px; height: 24px; font-size: 14px; }
+.task-drag-handle { width: 24px; height: 28px; font-size: 14px; }
 .task-item:not(:hover) .task-drag-handle { opacity: .5; }
 .task-inline-text {
   height: 28px;
@@ -582,7 +581,8 @@ body.category-note-page #screen-back { display: inline-flex; }
 }
 .task-inline-text:hover { background: var(--hover); }
 .task-item.done .task-inline-text { color: var(--faint); text-decoration: line-through; }
-.task-item > .mini-action, .task-item > .task-source-chip { justify-self: end; }
+.task-item > .task-row-actions, .task-item > .task-source-chip { justify-self: end; }
+.task-row-actions { display: flex; align-items: center; }
 
 /* Log row: day | type | note | edit, outcome underneath the note */
 .log-item {
@@ -648,23 +648,29 @@ body.category-note-page #screen-back { display: inline-flex; }
   font-weight: 500;
 }
 .family-task-list { overflow-x: auto; }
-.family-task-table { min-width: 760px; }
-/* Task column stretches; every other column is the same width */
-.family-task-table th { width: 118px; }
-.family-task-table th:nth-child(3) { width: auto; }
-.family-task-table td { padding: 1px 4px; }
-.family-task-list > .empty-state { padding: 14px 16px; }
-.family-task-table th:nth-child(5), .family-task-table th:nth-child(6),
-.family-task-table td:nth-child(5), .family-task-table td:nth-child(6) { text-align: right; }
-.family-task-table th:nth-child(7) { text-align: right; padding-right: 12px; }
-.family-task-header-cell { display: block; }
+.family-task-list > .empty-state { padding: 12px 14px; }
+.family-task-table { min-width: 640px; font-size: 13px; }
+.family-task-table th, .family-task-table td { height: auto; padding: 2px 4px; vertical-align: middle; }
+.family-task-table th { height: 28px; color: var(--faint); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.family-task-table .ft-done { width: 36px; padding-left: 10px; }
+.family-task-table th.ft-title { padding-left: 10px; }
+.family-task-table .ft-project { width: 132px; }
+.family-task-table .ft-who { width: 84px; }
+.family-task-table .ft-date { width: 104px; }
+.family-task-table .ft-hours { width: 64px; }
+.family-task-table .ft-cost { width: 72px; }
+.family-task-table .ft-actions { width: 64px; padding-right: 8px; }
+.family-task-table .ft-hours, .family-task-table .ft-cost { text-align: right; }
 .family-task-row.group-start td { border-top-color: var(--line-strong); }
 .family-task-new-row td { background: var(--subtle); }
-.family-task-row:hover td { background: var(--subtle); }
+.family-task-row:hover td { background: #fafbfc; }
+.family-task-new-row:hover td { background: var(--subtle); }
+.family-task-check-placeholder { display: grid; place-items: center; width: 20px; height: 20px; color: var(--faint); font-size: 16px; }
 
 .family-task-cell {
   width: 100%;
   height: 28px;
+  border-radius: 6px;
   padding: 0 6px;
   border-color: transparent;
   background: transparent;
@@ -672,14 +678,13 @@ body.category-note-page #screen-back { display: inline-flex; }
 }
 .family-task-cell:hover { background: var(--hover); }
 .family-task-cell:focus { background: var(--surface); }
-textarea.family-task-cell { display: block; min-height: 28px; padding: 4px 6px; resize: none; overflow: hidden; line-height: 1.4; }
+textarea.family-task-cell { display: block; min-height: 28px; padding: 5px 6px; resize: none; overflow: hidden; line-height: 1.35; font-size: 14px; }
 .family-task-hours, .family-task-cost { text-align: right; }
 .family-task-row.complete .family-task-title { color: var(--faint); text-decoration: line-through; }
 
-.family-task-owner-inline { display: flex; align-items: center; gap: 8px; padding-left: 4px; }
-.family-task-check, .family-task-check-placeholder { flex: none; width: 18px; height: 18px; }
-.family-task-check { padding: 0; border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--surface); }
-.family-task-check:hover { border-color: var(--green); background: var(--green-soft); }
+.family-task-check { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: #fff; font-size: 11px; font-weight: 700; }
+.family-task-check:hover { border-color: var(--accent); }
+.family-task-check.done { border-color: var(--accent); background: var(--accent); }
 .family-task-owner-control { position: static; }
 .family-task-owner-toggle { list-style: none; cursor: pointer; }
 .family-task-owner-toggle::-webkit-details-marker { display: none; }
@@ -747,7 +752,7 @@ textarea.family-task-cell { display: block; min-height: 28px; padding: 4px 6px; 
 .family-task-actions, .family-task-new-actions { display: flex; justify-content: flex-end; gap: 0; }
 .family-task-new-actions .mini-action { color: var(--accent); }
 
-.family-task-summary { min-width: 600px; }
+
 .family-task-summary td:not(:first-child) { text-align: right; }
 .family-task-summary th:not(:first-child) { text-align: right; }
 .family-task-summary td[style] { box-shadow: inset 0 0 0 3px var(--surface); }
@@ -833,8 +838,11 @@ textarea.family-task-cell { display: block; min-height: 28px; padding: 4px 6px; 
 .calendar-column-row input[type="text"], .calendar-color-row input[type="text"] { flex: 1; }
 
 /* ---------- Summary ---------- */
-.summary-table-wrap { overflow-x: auto; }
-.summary-table { min-width: 560px; }
+.summary-table-wrap { overflow-x: auto; width: fit-content; max-width: 100%; }
+.summary-table, .family-task-summary { width: auto; min-width: 0; table-layout: auto; }
+.summary-table th, .summary-table td, .family-task-summary th, .family-task-summary td { width: 84px; min-width: 84px; white-space: nowrap; }
+.summary-table th:first-child, .summary-table td:first-child,
+.family-task-summary th:first-child, .family-task-summary td:first-child { width: 140px; min-width: 140px; }
 .summary-table td:not(:first-child), .summary-table th:not(:first-child) { text-align: center; }
 .summary-table td[class*="summary-goal-"] { box-shadow: inset 0 0 0 3px var(--surface); font-weight: 600; }
 .summary-table tr.group-start td { border-top-color: var(--line-strong); }
@@ -1045,28 +1053,23 @@ body.category-note-page .category-detail-actions { display: none; }
 .transfer-status.error { color: var(--red); }
 .transfer-status.success { color: var(--green); }
 
-/* Narrow windows and phones: Tasks page shows only done mark, who, and the task */
-@media (max-width: 1024px) {
-  .family-task-list { overflow: visible; }
+/* Narrower windows: hours and cost step aside so the task gets the room */
+@media (max-width: 1100px) {
+  .family-task-table .ft-hours, .family-task-table .ft-cost { display: none; }
   .family-task-table { min-width: 0; }
-  .family-task-table thead { display: none; }
-  .family-task-table, .family-task-table tbody { display: block; }
-  .family-task-table tr.family-task-row {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 8px 4px 6px;
-    border-top: 1px solid var(--line);
-  }
-  .family-task-table tbody tr:first-child { border-top: 0; }
-  .family-task-table td { display: block; height: auto; padding: 0; border: 0; }
-  .family-task-table tr:hover td, .family-task-new-row td { background: transparent; }
-  .family-task-new-row { background: var(--subtle); }
-  .family-task-table td:nth-child(2), .family-task-table td:nth-child(4),
-  .family-task-table td:nth-child(5), .family-task-table td:nth-child(6) { display: none; }
-  .family-task-table .family-task-row:not(.family-task-new-row) td:nth-child(7) { display: none; }
-  .family-task-table .family-task-title { font-size: 14px; }
+}
+/* Phones: done, task, who, date — task first and widest */
+@media (max-width: 700px) {
+  .family-task-list { overflow: visible; }
+  .family-task-table .ft-project { display: none; }
+  .family-task-table .ft-done { width: 34px; padding-left: 8px; }
+  .family-task-table .ft-who { width: 58px; }
+  .family-task-table .ft-date { width: 72px; }
+  .family-task-table .ft-actions { width: 34px; padding-right: 4px; }
+  .family-task-table .family-task-calendar-button, .family-task-table .note-indicator { display: none; }
+  .family-task-table .family-task-date { padding: 0 4px; font-size: 12px; text-align: center; }
+  .family-task-table th.ft-date { text-align: center; }
+  .family-task-initial-bubble { width: 22px; height: 22px; font-size: 10px; }
 }
 
 /* ============================================================
@@ -1186,41 +1189,92 @@ body.category-note-page .category-detail-actions { display: none; }
 @media (max-width: 380px) {
   .app-switch-button { font-size: 12px; }
 }
-/* Phones: app-style layout — views in a bottom tab bar, a clean header on top */
+/* Phones: large title header, segmented names, floating tab bar */
 @media (max-width: 899px) {
-  body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
-  .top-controls { justify-content: space-between; }
-  #week-select { width: 74px; }
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .top-bar {
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 10px;
+    border-bottom: 0;
+    background: var(--bg);
+  }
+  .top-controls { align-items: center; gap: 8px; }
+  .top-controls::before { order: 0; flex: 1; min-width: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  body[data-active-view="tracker"] .top-controls::before { content: "Tracker"; }
+  body[data-active-view="tasks"] .top-controls::before { content: "Tasks"; }
+  body[data-active-view="calendar"] .top-controls::before { content: "Calendar"; }
+  body[data-active-view="meals"] .top-controls::before { content: "Meals"; }
+  body[data-active-view="summary"] .top-controls::before { content: "Summary"; }
+  body[data-active-view="configuration"] .top-controls::before { content: "Configuration"; }
+  body.subpage-active[data-active-view="tracker"] .top-controls::before { content: ""; }
+  #week-select {
+    order: 1;
+    width: 84px;
+    height: 32px;
+    padding: 0 26px 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--surface);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
+    font-size: 13px;
+  }
+  .menu-wrap { order: 2; }
+  .menu-button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
+  .overflow-menu { left: auto; right: 0; }
+
+  /* Names as a segmented control */
+  .top-bar > .people-nav-box { padding-top: 0; border-top: 0; }
+  .tab-container {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(50px, 1fr);
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: #e2e5ea;
+  }
+  .tab { justify-content: center; min-height: 34px; border-radius: 9px; }
+  .tab:hover { background: transparent; }
+  .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
+
+  /* Page heading lives in the header on phones */
+  #screen-title { display: none; }
+  body.subpage-active[data-active-view="tracker"] #screen-title { display: block; }
+  .screen-bar { justify-content: flex-end; margin-bottom: 8px; }
+  .screen-bar:not(:has(> :not(#screen-title):not([style*="none"]))) { margin: 0; }
+  #kid-views, #screen-view { padding: 4px 12px 24px; }
+  .tracker-card .card-head { display: none; }
+
+  /* Floating tab bar that clears the rounded screen corners */
   .top-controls .app-switch {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 50;
     flex: none;
-    gap: 4px;
+    gap: 2px;
     margin: 0;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid var(--line-strong);
-    border-radius: 0;
-    background: rgba(255, 255, 255, .96);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    padding: 5px;
+    border: 1px solid rgba(16, 24, 40, .08);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, .92);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 8px 28px rgba(16, 24, 40, .14);
   }
   .app-switch-button {
     flex: 1 1 0;
+    justify-content: center;
     min-height: 40px;
     padding: 0 2px;
-    border-radius: 10px;
+    border-radius: 17px;
     color: var(--muted);
     font-size: 12px;
     font-weight: 500;
   }
+  .app-switch-button:hover { background: transparent; }
   .app-switch-button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: none; }
-  .top-bar > .people-nav-box { padding-top: 0; border-top: 0; }
-  .tab-container { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(52px, 1fr); gap: 4px; }
-  .tab { justify-content: center; min-height: 32px; border-radius: 8px; }
-  .tracker-card .card-head { display: none; }
 }
 </style>
 </head>
@@ -2985,16 +3039,13 @@ function renderTaskList(kid) {
   list.innerHTML = items.map((item, index) => {
     const done = item.done ? "done" : "";
     const checked = item.done ? "checked" : "";
-    const handle = item.source === "family"
-      ? `<span class="task-drag-spacer"></span>`
-      : `<span class="drag-handle task-drag-handle" draggable="true" title="Drag to reorder" aria-label="Drag to reorder" data-task-kid="${kid}" data-task-id="${item.id}">⠿</span>`;
     const actions = item.source === "family"
-      ? `<span class="task-source-chip" title="Project">${escapeHtml(item.project || "General")}</span>`
-      : `<button class="mini-action delete" title="Delete" aria-label="Delete task" data-delete-task="${kid}" data-task-id="${item.id}">×</button>`;
+      ? `<span class="task-source-chip" title="From the Tasks page">${escapeHtml(item.project || "General")}</span>`
+      : `<div class="task-row-actions"><span class="drag-handle task-drag-handle" draggable="true" title="Drag to reorder" aria-label="Drag to reorder" data-task-kid="${kid}" data-task-id="${item.id}">⠿</span><button class="mini-action delete" title="Delete" aria-label="Delete task" data-delete-task="${kid}" data-task-id="${item.id}">×</button></div>`;
     const dayControl = item.source === "family"
       ? `<span class="day-chip" title="Due ${escapeAttr(item.endDate || "")}">${escapeHtml(days[Number(item.day)]?.slice(0, 3) || "")}</span>`
       : `<select class="task-inline-day" aria-label="Task day" data-auto-task-field="day" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayOptions(Number(item.day))}</select>`;
-    return `<div class="task-item ${done}" data-task-source="${item.source}" data-task-id="${item.id}" data-task-day="${Number(item.day)}">${handle}<input class="task-toggle" type="checkbox" ${checked} aria-label="Done" data-toggle-task="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayControl}<input class="task-inline-text" value="${escapeAttr(item.text || "")}" aria-label="Task text" data-auto-task-field="text" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${actions}</div>`;
+    return `<div class="task-item ${done}" data-task-source="${item.source}" data-task-id="${item.id}" data-task-day="${Number(item.day)}"><input class="task-toggle" type="checkbox" ${checked} aria-label="Done" data-toggle-task="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayControl}<input class="task-inline-text" value="${escapeAttr(item.text || "")}" aria-label="Task text" data-auto-task-field="text" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${actions}</div>`;
   }).join("");
 }
 
@@ -4687,12 +4738,14 @@ function lastFamilyTaskWho() {
   const latest = familyTasksCache.slice().sort((a, b) => taskCreatedMillis(b.createdAt) - taskCreatedMillis(a.createdAt))[0];
   return taskAssignees(latest?.who)[0] || kids[0];
 }
+function familyTaskWhoControl(assignees, personColors, taskId = "", isNew = false) {
+  return `<details class="family-task-owner-control"${isNew ? ' id="new-family-task-who"' : ""}><summary class="family-task-owner-toggle" aria-label="Choose who"><span class="family-task-owner-stack">${taskAssigneeBubbles(assignees, personColors)}</span></summary><div class="family-task-who-menu">${taskPeopleChecklist(assignees, taskId)}</div></details>`;
+}
 function familyTaskDraftRow(personColors) {
   const who = lastFamilyTaskWho();
   const endDate = new Date().toISOString().slice(0, 10);
-  const status = taskStatusForDate(endDate);
-  const colorClass = `status-${status}`;
-  return `<tr class="family-task-row family-task-new-row ${colorClass}" data-family-task-new-row><td class="family-task-owner-cell"><div class="family-task-owner-inline"><span class="family-task-check-placeholder"></span><details class="family-task-owner-control" id="new-family-task-who"><summary class="family-task-owner-toggle" aria-label="Choose new task assignees"><span class="family-task-owner-stack">${taskAssigneeBubbles([who], personColors)}</span></summary><div class="family-task-who-menu">${taskPeopleChecklist([who])}</div></details></div></td><td><input class="family-task-cell family-task-project" id="new-family-task-project" value="" placeholder="Project" aria-label="New task project"></td><td><textarea class="family-task-cell family-task-title" id="new-family-task-title" rows="1" placeholder="Task" aria-label="New task name"></textarea></td><td><span class="family-task-date-wrap"><input class="family-task-cell family-task-date" id="new-family-task-end" type="text" list="family-task-date-options" placeholder="MM/DD or Parked" aria-label="New task date" value="${escapeAttr(formatShortDate(endDate))}"><span class="family-task-calendar-button">▦<input class="family-task-date-picker" id="new-family-task-date-picker" type="date" value="${escapeAttr(endDate)}" aria-label="Choose new task date"></span></span></td><td><input class="family-task-cell family-task-hours" id="new-family-task-hours" type="number" min="0" step="1" placeholder="0" aria-label="New task time in hours"></td><td><input class="family-task-cell family-task-cost" id="new-family-task-cost" type="number" min="0" step="1" placeholder="0" aria-label="New task cost"></td><td><div class="family-task-new-actions"><button class="mini-action" data-save-new-family-task aria-label="Save new task" title="Save task">✓</button></div></td></tr>`;
+  const colorClass = `status-${taskStatusForDate(endDate)}`;
+  return `<tr class="family-task-row family-task-new-row ${colorClass}" data-family-task-new-row><td class="ft-done"><span class="family-task-check-placeholder" aria-hidden="true">+</span></td><td class="ft-title"><textarea class="family-task-cell family-task-title" id="new-family-task-title" rows="1" placeholder="New task" aria-label="New task name"></textarea></td><td class="ft-project"><input class="family-task-cell family-task-project" id="new-family-task-project" value="" placeholder="Project" aria-label="New task project"></td><td class="ft-who">${familyTaskWhoControl([who], personColors, "", true)}</td><td class="ft-date"><span class="family-task-date-wrap"><input class="family-task-cell family-task-date" id="new-family-task-end" type="text" list="family-task-date-options" placeholder="MM/DD" aria-label="New task date" value="${escapeAttr(formatShortDate(endDate))}"><span class="family-task-calendar-button">▦<input class="family-task-date-picker" id="new-family-task-date-picker" type="date" value="${escapeAttr(endDate)}" aria-label="Choose new task date"></span></span></td><td class="ft-hours"><input class="family-task-cell family-task-hours" id="new-family-task-hours" type="number" min="0" step="1" placeholder="0" aria-label="New task time in hours"></td><td class="ft-cost"><input class="family-task-cell family-task-cost" id="new-family-task-cost" type="number" min="0" step="1" placeholder="0" aria-label="New task cost"></td><td class="ft-actions"><div class="family-task-new-actions"><button class="mini-action" data-save-new-family-task aria-label="Save new task" title="Save task">✓</button></div></td></tr>`;
 }
 function resizeFamilyTaskTitle(field) {
   if (!field) return;
@@ -4775,16 +4828,15 @@ function renderFamilyTaskList() {
   };
     const renderRow = task => {
       const notes = Array.isArray(task.notes) ? task.notes : [];
-      const completeAction = task.completed ? `<button class="mini-action" data-reopen-family-task="${task.id}" aria-label="Reopen task">↩</button>` : `<button class="family-task-check" data-complete-family-task="${task.id}" aria-label="Complete task"></button>`;
+      const completeAction = task.completed ? `<button class="family-task-check done" data-reopen-family-task="${task.id}" aria-label="Mark not done" title="Mark not done">✓</button>` : `<button class="family-task-check" data-complete-family-task="${task.id}" aria-label="Complete task" title="Complete"></button>`;
       const noteTitle = escapeAttr(notes.map(note => note.text || "").filter(Boolean).join(" | "));
-      const noteIcon = notes.length ? `<button class="note-indicator" data-family-task-note-prompt="${task.id}" title="${noteTitle}" aria-label="Task notes">✎</button>` : `<button class="note-indicator empty" data-family-task-note-prompt="${task.id}" aria-label="Add note">＋</button>`;
-      const dateStatus = taskStatusForDate(task.endDate);
-      const colorClass = `status-${dateStatus}`;
+      const noteIcon = notes.length ? `<button class="note-indicator" data-family-task-note-prompt="${task.id}" title="${noteTitle}" aria-label="Task notes">✎</button>` : `<button class="note-indicator empty" data-family-task-note-prompt="${task.id}" title="Add note" aria-label="Add note">✎</button>`;
+      const colorClass = `status-${taskStatusForDate(task.endDate)}`;
       const assignees = taskAssignees(task.who).length ? taskAssignees(task.who) : [kids[0]];
       const dateLabel = taskHasDate(task.endDate) ? formatShortDate(task.endDate) : "Parked";
-      return `<tr class="family-task-row ${colorClass} ${task.completed ? "complete" : ""} ${task.groupStart ? "group-start" : ""}" data-family-task-row="${task.id}"><td class="family-task-owner-cell"><div class="family-task-owner-inline">${completeAction}<details class="family-task-owner-control"><summary class="family-task-owner-toggle" aria-label="Choose task assignees"><span class="family-task-owner-stack">${taskAssigneeBubbles(assignees, personColors)}</span></summary><div class="family-task-who-menu">${taskPeopleChecklist(assignees, task.id)}</div></details></div></td><td><input class="family-task-cell family-task-project" data-family-task-field="project" data-task-id="${task.id}" value="${escapeAttr(task.project || "")}" placeholder="Project"></td><td><textarea class="family-task-cell family-task-title" data-family-task-field="title" data-task-id="${task.id}" rows="1" placeholder="Task">${escapeHtml(task.title || "")}</textarea></td><td><span class="family-task-date-wrap"><input class="family-task-cell family-task-date" type="text" list="family-task-date-options" placeholder="Parked" data-family-task-field="endDate" data-task-id="${task.id}" data-stored-date="${escapeAttr(task.endDate || "")}" value="${escapeAttr(dateLabel)}"><span class="family-task-calendar-button">▦<input class="family-task-date-picker" type="date" data-family-task-date-picker data-task-id="${task.id}" value="${escapeAttr(parseShortDate(task.endDate || ""))}" aria-label="Choose task date"></span></span></td><td><input class="family-task-cell family-task-hours" type="number" min="0" step="1" data-family-task-field="hours" data-task-id="${task.id}" value="${escapeAttr(Math.round(Number(task.hours) || 0))}" placeholder="0" aria-label="Task time in hours"></td><td><input class="family-task-cell family-task-cost" type="number" min="0" step="1" data-family-task-field="cost" data-task-id="${task.id}" value="${escapeAttr(Math.round(Number(task.cost) || 0))}" placeholder="0" aria-label="Task cost"></td><td><div class="family-task-actions">${noteIcon}<button class="mini-action delete" data-delete-family-task="${task.id}" aria-label="Delete task">×</button></div></td></tr>`;
+      return `<tr class="family-task-row ${colorClass} ${task.completed ? "complete" : ""} ${task.groupStart ? "group-start" : ""}" data-family-task-row="${task.id}"><td class="ft-done">${completeAction}</td><td class="ft-title"><textarea class="family-task-cell family-task-title" data-family-task-field="title" data-task-id="${task.id}" rows="1" placeholder="Task">${escapeHtml(task.title || "")}</textarea></td><td class="ft-project"><input class="family-task-cell family-task-project" data-family-task-field="project" data-task-id="${task.id}" value="${escapeAttr(task.project || "")}" placeholder="Project"></td><td class="ft-who">${familyTaskWhoControl(assignees, personColors, task.id)}</td><td class="ft-date"><span class="family-task-date-wrap"><input class="family-task-cell family-task-date" type="text" list="family-task-date-options" placeholder="Parked" data-family-task-field="endDate" data-task-id="${task.id}" data-stored-date="${escapeAttr(task.endDate || "")}" value="${escapeAttr(dateLabel)}"><span class="family-task-calendar-button">▦<input class="family-task-date-picker" type="date" data-family-task-date-picker data-task-id="${task.id}" value="${escapeAttr(parseShortDate(task.endDate || ""))}" aria-label="Choose task date"></span></span></td><td class="ft-hours"><input class="family-task-cell family-task-hours" type="number" min="0" step="1" data-family-task-field="hours" data-task-id="${task.id}" value="${escapeAttr(Math.round(Number(task.hours) || 0))}" placeholder="0" aria-label="Task time in hours"></td><td class="ft-cost"><input class="family-task-cell family-task-cost" type="number" min="0" step="1" data-family-task-field="cost" data-task-id="${task.id}" value="${escapeAttr(Math.round(Number(task.cost) || 0))}" placeholder="0" aria-label="Task cost"></td><td class="ft-actions"><div class="family-task-actions">${noteIcon}<button class="mini-action delete" data-delete-family-task="${task.id}" aria-label="Delete task" title="Delete">×</button></div></td></tr>`;
     };
-    const renderTable = (rows, includeDraft = false) => `<table class="family-task-table"><thead><tr class="family-task-header"><th><span class="family-task-header-cell">Name</span></th><th><span class="family-task-header-cell">Project</span></th><th><span class="family-task-header-cell">Task</span></th><th><span class="family-task-header-cell">Date</span></th><th><span class="family-task-header-cell">Time (hrs)</span></th><th><span class="family-task-header-cell">Cost ($)</span></th><th><span class="family-task-header-cell">Edit</span></th></tr></thead><tbody>${includeDraft ? familyTaskDraftRow(personColors) : ""}${rows}</tbody></table>`;
+    const renderTable = (rows, includeDraft = false) => `<table class="family-task-table"><thead><tr class="family-task-header"><th class="ft-done"></th><th class="ft-title">Task</th><th class="ft-project">Project</th><th class="ft-who">Who</th><th class="ft-date">Date</th><th class="ft-hours">Hours</th><th class="ft-cost">Cost</th><th class="ft-actions"></th></tr></thead><tbody>${includeDraft ? familyTaskDraftRow(personColors) : ""}${rows}</tbody></table>`;
   const sortTasks = tasks => tasks.slice().sort((a, b) => {
     for (const field of familyTaskOrderBy) {
       const valueA = taskOrderValue(a, field);
@@ -5774,7 +5826,7 @@ function focusGridElement(elements, current, columns, dx, dy) {
 
 document.body.addEventListener("keydown", event => {
   const newFamilyTaskRow = event.target.closest("[data-family-task-new-row]");
-  if (newFamilyTaskRow && event.key === "Enter" && !event.target.closest("textarea.family-task-title")) {
+  if (newFamilyTaskRow && event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     addFamilyTask();
     return;

@@ -136,7 +136,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 /* Section labels: rail headings, small titles */
-.people-nav-title, .family-filter-title, .calendar-editor-label {
+.people-nav-title, .app-group-label, .family-filter-title, .calendar-editor-label {
   display: block;
   margin: 0 0 4px;
   padding: 0 8px;
@@ -203,6 +203,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .auth-card .field label { font-size: 12px; }
 .auth-card .modal-actions { margin-top: 4px; }
 .auth-card .modal-actions .btn { flex: 1; }
+.auth-retry[hidden] { display: none; }
 .auth-card .empty-state { padding: 0; min-height: 1em; }
 .setup-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 
@@ -238,6 +239,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .top-controls .app-switch { flex: 1 0 100%; }
 #week-select { flex: none; width: 70px; padding: 0 4px 0 8px; font-weight: 600; }
+body:not([data-active-view="tracker"], [data-active-view="week"], [data-active-view="meals"]) #week-select { display: none; }
 
 .menu-wrap { position: relative; display: flex; }
 .menu-button { width: var(--control); padding: 0; flex-direction: column; gap: 3px; }
@@ -268,7 +270,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .menu-item:hover { background: var(--hover); }
 
 /* Main views: a vertical nav in the sidebar (segmented on phones) */
-.app-switch { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; }
+.app-switch { display: flex; flex-direction: column; gap: 12px; margin-top: 2px; }
+.app-view-group { display: flex; flex-direction: column; gap: 1px; }
+.app-area-tabs { display: none; }
 
 /* Rail navigation items — one look for every list in the rail */
 .app-switch-button, .tab, .family-filter-pill, .config-nav, .category-person-choice {
@@ -292,6 +296,10 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   color: var(--accent);
   font-weight: 600;
 }
+.app-switch-button.active, .tab.active {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  font-weight: 500;
+}
 .tab-container, .family-filter-list, .family-status-list, .category-person-menu, .household-side,
 .family-filter-block, .category-nav-group { display: flex; flex-direction: column; gap: 2px; }
 
@@ -308,6 +316,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   font-variant-numeric: tabular-nums;
 }
 .rank-circle:not([class*="summary-goal-"]), .filter-count:not([class*="summary-goal-"]) { background: var(--gray-soft); color: var(--gray); }
+.rank-circle { border: 1px solid currentColor; font-weight: 400; }
 .filter-count { min-width: 24px; padding: 1px 6px; font-weight: 500; }
 .calendar-period-total { pointer-events: none; color: var(--muted); }
 
@@ -332,6 +341,8 @@ body.subpage-active:not(.category-note-page) .people-nav-box { display: none; }
 .screen-view.active { display: block; }
 .screen-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 #screen-title { order: -1; margin-right: auto; font-size: 18px; font-weight: 600; }
+.view-title { margin: 0; font-size: 17px; font-weight: 600; }
+.routine-heading-date { color: var(--muted); font-size: 12px; }
 #screen-back { display: none; }
 body.category-note-page #screen-back { display: inline-flex; }
 .subpage-options-toggle { display: none; }
@@ -369,7 +380,7 @@ body.category-note-page #screen-back { display: inline-flex; }
 #screen-content .modal-content > .modal-title { display: none; }
 
 /* Sections: white cards on a grey page, each with a tinted title bar */
-.tracker-card, .panel, .family-task-section, .completed-tasks, .summary-table-wrap,
+.family-task-section, .completed-tasks, .summary-table-wrap,
 .calendar-table-wrap, .calendar-column-editor, .goal-band-editor, .category-note-section,
 #category-editor, #member-editor, #household-screen-household {
   border: 1px solid var(--line-strong);
@@ -402,7 +413,7 @@ body.category-note-page #screen-back { display: inline-flex; }
 /* ---------- Tracker ---------- */
 .table-container { display: none; }
 .table-container.active { display: block; }
-.tracker-workspace { display: flex; flex-direction: column; gap: 12px; }
+.tracker-workspace { border: 1px solid var(--line-strong); background: var(--surface); }
 .table-scroll { overflow-x: auto; }
 
 .tracker-card table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
@@ -519,7 +530,9 @@ body.category-note-page #screen-back { display: inline-flex; }
 .tracker-card td.goal-progress-cell { font-size: 12px; font-weight: 600; }
 
 /* Tasks + Log panels */
-.work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block-start: 1px solid var(--line-strong); }
+.work-grid > .panel { min-width: 0; overflow: hidden; }
+.work-grid > .panel + .panel { border-inline-start: 1px solid var(--line-strong); }
 .panel-actions { display: flex; gap: 2px; }
 .entry-row, .log-compose {
   display: flex;
@@ -533,7 +546,7 @@ body.category-note-page #screen-back { display: inline-flex; }
 .entry-row select, .log-compose select { flex: 0 0 auto; }
 
 .task-list, .log-list { display: flex; flex-direction: column; }
-.task-item:last-child, .log-item:last-child { border-bottom: 0; }
+.task-item:last-child, .log-item:last-child { border-bottom-color: transparent; }
 
 /* Tags in the Tasks and Log lists: left-aligned pills in fixed columns */
 .task-item .day-chip, .log-item .day-chip, .task-inline-day, .task-item .task-source-chip, .log-type-chip {
@@ -561,16 +574,15 @@ body.category-note-page #screen-back { display: inline-flex; }
 }
 .task-inline-day:focus { box-shadow: var(--ring); }
 
-/* Task row: done | day | project | task | drag + delete */
-.task-item {
+/* Routine rows: check | day | category | text | actions */
+.task-item, .log-item {
   display: grid;
   grid-template-columns: 16px 48px 96px minmax(0, 1fr) 56px;
   align-items: center;
   gap: 8px;
-  min-height: 34px;
+  min-height: 35px;
   padding: 3px 8px 3px 12px;
   border-bottom: 1px solid var(--line);
-  background: var(--surface);
 }
 .task-item .day-chip, .task-item .task-inline-day, .task-item .task-source-chip { display: inline-block; line-height: 22px; background: var(--blue-soft); color: var(--blue); }
 .task-item[data-task-source="family"] .day-chip, .task-item[data-task-source="family"] .task-source-chip { background: var(--purple-soft); color: var(--purple); }
@@ -579,32 +591,36 @@ body.category-note-page #screen-back { display: inline-flex; }
 .task-drag-handle { width: 24px; height: 28px; font-size: 14px; }
 .task-item:not(:hover) .task-drag-handle { opacity: .55; }
 .task-inline-text {
+  display: block;
   height: 28px;
-  margin-left: -8px;
+  min-height: 28px;
+  margin-inline-start: -8px;
   padding: 0 8px;
-  border-color: transparent;
+  overflow: hidden;
+  resize: none;
+  border: 0;
   background: transparent;
+  white-space: nowrap;
+  line-height: 28px;
 }
+.task-inline-text:focus { height: auto; field-sizing: content; padding: 4px 8px; white-space: pre-wrap; line-height: 1.4; }
 .task-inline-text:hover { background: var(--hover); }
 .task-item.done .task-inline-text { color: var(--muted); text-decoration: line-through; }
-.task-row-actions { display: flex; align-items: center; justify-content: flex-end; }
+.task-row-actions, .log-row-actions { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
 
-/* Log row: day | type | note | edit, outcome underneath the note */
-.log-item {
-  display: grid;
-  grid-template-columns: 48px 96px minmax(0, 1fr) auto;
-  column-gap: 8px;
-  align-items: center;
-  padding: 6px 8px 6px 36px;
-  border-bottom: 1px solid var(--line);
-}
+.log-item { row-gap: 2px; cursor: pointer; }
 .log-main { display: contents; }
+.log-main > * { grid-row: 1; }
 .log-item .day-chip, .log-type-chip { display: inline-block; line-height: 22px; }
-.log-copy { grid-column: 3; min-width: 0; }
-.log-main > .mini-action { grid-column: 4; grid-row: 1; }
-.log-main > .mini-action + .mini-action { grid-column: 5; }
-.log-item:has(.log-main > .mini-action) { grid-template-columns: 48px 96px minmax(0, 1fr) auto auto; }
-.log-outcome { grid-column: 3 / -1; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.log-item .day-chip { grid-column: 2; }
+.log-type-chip { grid-column: 3; }
+.log-copy { grid-column: 4; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-row-actions { grid-column: 5; }
+.log-outcome { display: none; grid-column: 4 / -1; grid-row: 2; color: var(--muted); font-size: 12px; }
+.log-item:hover { background: var(--subtle); }
+.log-item.expanded { align-items: start; }
+.log-item.expanded .log-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+.log-item.expanded .log-outcome { display: block; }
 .log-item.good .day-chip, .log-item.good .log-type-chip,
 .log-item.gratitude .day-chip, .log-item.gratitude .log-type-chip { background: var(--green-soft); color: var(--green); }
 .log-item.bad .day-chip, .log-item.bad .log-type-chip { background: var(--red-soft); color: var(--red); }
@@ -785,6 +801,84 @@ textarea.family-task-cell { display: block; min-height: 28px; padding: 5px 6px; 
 .calendar-content { display: block; }
 .calendar-card { display: flex; flex-direction: column; gap: 12px; }
 .calendar-table-wrap { position: relative; overflow: auto; max-height: calc(100vh - 110px); }
+.forecast { --forecast-inset: 0px; --forecast-columns: minmax(126px, .8fr) repeat(3, minmax(0, 1fr)); }
+body[data-active-view="week"] .screen-bar { display: none; }
+.forecast-toolbar, .forecast-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.forecast-toolbar { justify-content: space-between; min-height: 48px; padding: 8px var(--forecast-inset); border-bottom: 1px solid var(--line); }
+.forecast-controls .btn { min-width: 30px; }
+.forecast-column-picker { position: relative; }
+.forecast-column-picker summary { cursor: pointer; list-style: none; }
+.forecast-column-picker summary::-webkit-details-marker { display: none; }
+.forecast-column-options {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  min-width: 130px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.forecast-column-options label { display: flex; align-items: center; gap: 8px; padding: 7px; cursor: pointer; }
+.forecast-column-options label:hover { background: var(--hover); }
+.forecast-day h3, .forecast-backlog summary { margin: 0; font-size: 13px; font-weight: 650; }
+.forecast-day-meta, .forecast-status, .forecast-columns { color: var(--muted); font-size: 12px; }
+.forecast-status { margin: 0; padding: 7px var(--forecast-inset); }
+.forecast-status:not([data-error], [data-instruction]) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.forecast-status[data-error] { color: var(--red); }
+.forecast-columns, .forecast-day { display: grid; grid-template-columns: var(--forecast-columns); column-gap: 16px; padding-inline: var(--forecast-inset); }
+.forecast-columns { padding-block: 7px; font-weight: 600; background: var(--subtle); border-bottom: 1px solid var(--line); }
+.forecast-day { min-height: 55px; align-items: start; padding-block: 10px; border-bottom: 1px solid var(--line); }
+.forecast-day[aria-current="date"] h3 { color: var(--accent); }
+.forecast [data-forecast-over] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.forecast-day details { margin-top: 4px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.forecast-day summary, .forecast-backlog summary { cursor: pointer; }
+.forecast-day input { width: 100%; min-width: 0; margin: 8px 0 0; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.forecast-day-target { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+.forecast-day-target:enabled { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.forecast-group { min-width: 0; }
+.forecast-group h4 { display: none; margin: 0 0 3px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.forecast-add-dinner { padding: 4px 0; border: 0; background: transparent; color: var(--accent); font-size: 12px; }
+.forecast-add-dinner:hover { text-decoration: underline; }
+.forecast-group ul, .forecast-backlog ul { list-style: none; margin: 0; padding: 0; }
+.forecast-item-button {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.forecast-item-button:hover { background: var(--hover); }
+.forecast-item-button small { display: block; color: var(--muted); }
+.forecast-item-button[aria-pressed="true"] { color: var(--accent); }
+.forecast-item-button[data-forecast-dragging] { cursor: grabbing; opacity: .45; }
+.forecast-drag-preview { position: fixed; z-index: 110; top: 0; left: 0; max-width: min(240px, 65vw); padding: 5px 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 12px; pointer-events: none; }
+.forecast-backlog { padding: 10px var(--forecast-inset); }
+.forecast-backlog ul { margin-top: 6px; }
+.forecast:not([data-forecast-task]) [data-forecast-empty] { display: none; }
+.forecast [hidden] { display: none; }
+@media (min-width: 900px) { .forecast { --forecast-inset: 16px; } }
+@media (max-width: 620px) {
+  .forecast-columns { display: none; }
+  .forecast-toolbar h2 { font-size: 15px; }
+  .forecast-day { display: block; }
+  .forecast-day .forecast-group { margin-top: 8px; }
+  .forecast-group h4 { display: block; }
+}
+@media (pointer: coarse) {
+  .forecast-item-button { min-height: 40px; padding-block: 6px; }
+}
 .calendar-table { display: grid; font-size: 12px; }
 .calendar-header {
   position: sticky;
@@ -857,107 +951,103 @@ textarea.family-task-cell { display: block; min-height: 28px; padding: 5px 6px; 
 .subpage-rail .family-filter-block + .family-filter-block,
 .subpage-rail .summary-controls + *, .subpage-rail .household-side + * { padding-top: 12px; border-top: 1px solid var(--line); }
 
-/* ---------- Meals & spending ---------- */
+/* ---------- Meals ---------- */
 .meals-content > .meals-side { display: none; }
 .subpage-rail .meals-side { display: flex; flex-direction: column; gap: 12px; }
-.meals-page { display: flex; flex-direction: column; gap: 12px; }
-.meals-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 12px; align-items: start; }
-.meals-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.meal-card {
-  overflow: hidden;
+.meals-page {
+  --meal-inset: 16px;
+  --meal-label-width: 100px;
+  --meal-price-width: 100px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
 }
+.meals-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); border-block-start: 1px solid var(--line-strong); }
+.meals-col { display: flex; flex-direction: column; min-width: 0; }
+.meals-col + .meals-col { border-inline-start: 1px solid var(--line-strong); }
+.meal-card { overflow: hidden; }
+.meals-col > .meal-card + .meal-card { border-block-start: 1px solid var(--line-strong); }
+.meals-col > .meal-card:last-child { flex: 1; }
 .card-head-meta strong { color: var(--ink); font-weight: 600; }
 
-/* Overview */
-.meal-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-.meal-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; }
-.meal-stat + .meal-stat { border-left: 1px solid var(--line); }
-.meal-stat-label { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
-.meal-stat-value { font-size: 26px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.meal-stat-note { color: var(--muted); font-size: 12px; }
-.meal-stat.over .meal-stat-value, .meal-stat.over .meal-stat-label { color: var(--red); }
-.meal-budget { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px; }
-.meal-budget-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 150px; align-items: center; gap: 12px; font-size: 13px; }
-.meal-budget-label { font-weight: 500; }
-.meal-budget-bar { height: 8px; overflow: hidden; border-radius: 999px; background: var(--hover); }
-.meal-budget-bar span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-.meal-budget-bar span.over { background: var(--red); }
-.meal-budget-amount { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
-.meal-budget-amount strong { color: var(--ink); }
+.meal-overview .card-head, .meal-section-head {
+  min-height: 42px;
+  padding: 6px var(--meal-inset);
+  flex-wrap: wrap;
+}
+.meal-overview .card-head { border-bottom: 0; background: var(--surface); }
+.meal-overview .card-head-meta { flex-wrap: wrap; }
+.meal-overview .btn-small { margin-inline-start: 0; }
+.meal-section-head h3 { font: inherit; }
+.meal-section-head .card-head-meta { white-space: nowrap; }
+.meal-row {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px var(--meal-inset);
+}
+.meal-row + .meal-row { border-top: 1px solid var(--line); }
+.meal-plan-row { grid-template-columns: var(--meal-label-width) minmax(0, 1fr) var(--meal-price-width) 28px; }
+.meal-row-label { font-size: 13px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.meal-row-price { min-width: 0; text-align: end; font-size: 13px; font-variant-numeric: tabular-nums; }
+.meal-row .mini-action { justify-self: end; }
 
 /* Shared inline controls */
-.meal-inline { width: 100%; height: 28px; padding: 0 6px; border-color: transparent; background: transparent; font-size: 13px; }
+.meal-inline { width: 100%; height: 28px; padding: 0 4px; border-color: transparent; background: transparent; font-size: 13px; }
 .meal-inline:hover { background: var(--hover); }
 .meal-inline:focus { background: var(--surface); }
 .meal-select { height: 28px; padding: 0 6px; font-size: 12px; }
 .money-input { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); font-size: 12px; }
 .money-input input { width: 64px; height: 28px; padding: 0 6px; border-color: var(--line); text-align: right; font-size: 13px; }
-.meal-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--subtle); }
-.meal-add-input { flex: 1 1 140px; height: 30px; font-size: 13px; }
+.meal-add-row { grid-template-columns: minmax(0, 1fr) minmax(92px, 112px) auto; border-bottom: 1px solid var(--line); }
+.meal-add-row .meal-select, .meal-add-input { width: 100%; }
+.meal-add-input { height: 28px; font-size: 13px; }
+.meal-add-row .btn { height: 28px; }
+.meal-routine-add { border-block-start: 1px solid var(--line); }
+.meal-routine-add summary { padding: 8px var(--meal-inset); color: var(--accent); cursor: pointer; font-size: 13px; }
+.meal-routine-add .meal-add-row { grid-template-columns: minmax(0, 1fr) auto; border-bottom: 0; }
+.meal-routine-add [role="status"] { grid-column: 1 / -1; color: var(--red); }
+.meal-routine-add [role="status"]:empty { display: none; }
 .store-link { color: var(--accent); text-decoration: none; }
 
 /* Every day */
-.meal-line { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto auto 70px 28px; align-items: center; gap: 6px; min-height: 40px; padding: 4px 8px 4px 16px; border-top: 1px solid var(--line); }
-.meal-lines .meal-line:first-child { border-top: 0; }
-.meal-line-label { font-size: 13px; font-weight: 600; }
-.meal-line-unit { color: var(--muted); font-size: 12px; }
-.meal-line-total { color: var(--ink); font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.meal-line .meal-row-price { display: grid; justify-items: end; gap: 2px; }
+.meal-line .money-input { white-space: nowrap; }
+.meal-line .money-input input { width: 52px; }
+.meal-line-unit, .meal-line-total { color: var(--muted); font-size: 11px; }
 .meal-open.has-recipe { background: var(--accent-soft); color: var(--accent); }
 
 /* By-day plan */
-.meal-day-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 64px; align-items: start; gap: 8px; padding: 6px 12px 6px 16px; border-top: 1px solid var(--line); }
-.meal-days .meal-day-row:first-child { border-top: 0; }
 .meal-day-row.today { background: var(--accent-soft); }
-.meal-day-label { display: flex; flex-direction: column; padding-top: 5px; line-height: 1.2; }
-.meal-day-label strong { font-size: 13px; }
-.meal-day-label span { color: var(--muted); font-size: 11px; }
-.meal-day-row.today .meal-day-label strong { color: var(--accent); }
-.meal-day-entries { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+.meal-day-label { display: flex; flex-direction: column; gap: 2px; }
+.meal-day-date { color: var(--muted); font-size: 11px; }
+.meal-day-row.today .meal-day-name { color: var(--accent); }
+.meal-day-entries { display: grid; gap: 2px; min-width: 0; }
 .meal-entry {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
   min-height: 30px;
-  padding: 3px 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  text-align: left;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
   font-size: 13px;
 }
-.meal-entry:hover { border-color: var(--line-strong); background: var(--subtle); }
-.meal-kind { padding: 0 7px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 600; line-height: 20px; white-space: nowrap; }
-.kind-out .meal-kind { background: var(--orange-soft); color: var(--orange); }
-.kind-takeout .meal-kind { background: var(--yellow-soft); color: var(--yellow); }
-.kind-skip .meal-kind { background: var(--gray-soft); color: var(--gray); }
+.meal-entry:hover { background: var(--hover); }
+.meal-entry-meta { color: var(--muted); font-size: 11px; }
 .kind-skip .meal-title { color: var(--muted); }
-.meal-who { padding: 0 7px; border-radius: 999px; background: var(--gray-soft); color: var(--gray); font-size: 11px; font-weight: 600; line-height: 20px; white-space: nowrap; }
-.meal-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.meal-cost { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.meal-entry .meal-kind { grid-column: 1; }
-.meal-entry .meal-who { grid-column: 2; }
-.meal-entry .meal-title { grid-column: 3; }
-.meal-entry .meal-cost { grid-column: 4; justify-self: end; }
-.meal-entry:not(:has(.meal-who)) .meal-title { grid-column: 2 / 4; }
-.meal-add { align-self: flex-start; height: 26px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--accent); font-size: 12px; font-weight: 500; }
-.meal-add:hover { background: var(--accent-soft); }
-.meal-day-total { padding-top: 6px; font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.meal-empty { padding-inline: 4px; color: var(--muted); font-size: 13px; }
+.meal-add-btn { color: var(--accent); font-size: 18px; }
+.meal-add-btn:hover { background: var(--accent-soft); color: var(--accent); }
 
-/* Household and spending lists */
-.meal-item-row { display: grid; grid-template-columns: minmax(0, 1fr) 104px auto 28px 28px; align-items: center; gap: 6px; min-height: 38px; padding: 4px 8px 4px 12px; border-top: 1px solid var(--line); }
-.meal-items .meal-item-row:first-child, .meal-items .meal-spend-row:first-child { border-top: 0; }
-.meal-spend-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto 28px; align-items: center; gap: 8px; min-height: 36px; padding: 4px 8px 4px 12px; border-top: 1px solid var(--line); font-size: 13px; }
-.meal-spend-place { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.meal-spend-amount { font-weight: 600; font-variant-numeric: tabular-nums; }
-.spend-chip { display: inline-block; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--gray-soft); color: var(--gray); font-size: 12px; font-weight: 500; line-height: 22px; }
-.spend-groceries { background: var(--green-soft); color: var(--green); }
-.spend-eating-out { background: var(--orange-soft); color: var(--orange); }
-.spend-household, .spend-toiletries { background: var(--blue-soft); color: var(--blue); }
+/* Household list */
+.meal-item-row { grid-template-columns: minmax(0, 1fr) minmax(86px, 104px) auto auto; }
+.meal-item-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 
 /* Editors */
 .modal-actions-spacer { flex: 1; }
@@ -1014,28 +1104,22 @@ textarea.family-task-cell { display: block; min-height: 28px; padding: 5px 6px; 
 
 @media (max-width: 1100px) {
   .meals-columns { grid-template-columns: 1fr; }
+  .meals-col + .meals-col { border-inline-start: 0; border-block-start: 1px solid var(--line-strong); }
 }
 @media (max-width: 600px) {
-  .meal-stats { grid-template-columns: 1fr 1fr 1fr; }
-  .meal-stat { padding: 10px 12px; }
-  .meal-stat-value { font-size: 20px; }
-  .meal-budget-row { grid-template-columns: 1fr auto; row-gap: 4px; }
-  .meal-budget-bar { grid-column: 1 / -1; grid-row: 2; }
-  .meal-line { grid-template-columns: 84px minmax(0, 1fr) auto 28px; grid-template-areas: "label title title open" "cost unit total total"; row-gap: 2px; padding: 6px 8px 6px 12px; }
-  .meal-line-unit { justify-self: start; }
-  .meal-line-label { grid-area: label; }
-  .meal-line .meal-inline { grid-area: title; }
-  .meal-line .money-input { grid-area: cost; }
-  .meal-line-unit { grid-area: unit; }
-  .meal-line-total { grid-area: total; }
-  .meal-line .meal-open { grid-area: open; }
-  .meal-day-row { grid-template-columns: 44px minmax(0, 1fr) 52px; padding-left: 12px; }
-  .meal-entry { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .meal-entry .meal-who { display: none; }
-  .meal-entry .meal-title, .meal-entry:not(:has(.meal-who)) .meal-title { grid-column: 2; }
-  .meal-entry .meal-cost { grid-column: 3; }
-  .meal-item-row { grid-template-columns: minmax(0, 1fr) auto 28px 28px; }
-  .meal-item-row .meal-select { display: none; }
+  .meals-page { --meal-inset: 12px; --meal-label-width: 60px; }
+  .meal-plan-row { grid-template-columns: var(--meal-label-width) minmax(0, 1fr) 28px; row-gap: 2px; }
+  .meal-plan-row > .meal-row-label { grid-column: 1; grid-row: 1 / span 2; }
+  .meal-plan-row > .meal-row-price { grid-column: 2; grid-row: 2; padding-inline-start: 4px; text-align: start; }
+  .meal-plan-row > .mini-action { grid-column: 3; grid-row: 1 / span 2; }
+  .meal-day-row .meal-row-price:empty { display: none; }
+  .meal-line .meal-row-price { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .meal-item-row { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 2px; }
+  .meal-item-row .meal-inline { grid-column: 1; grid-row: 1; }
+  .meal-item-row .meal-select { grid-column: 1; grid-row: 2; max-width: 100%; justify-self: start; }
+  .meal-item-row .money-input, .meal-item-actions { grid-row: 1 / span 2; }
+  .meal-item-row .money-input { grid-column: 2; }
+  .meal-item-actions { grid-column: 3; }
   .meal-entry-grid { grid-template-columns: 1fr; }
 }
 
@@ -1251,7 +1335,6 @@ body.category-note-page .category-detail-actions { display: none; }
     font-size: 12px;
     font-weight: 500;
   }
-  .app-switch-button.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 
   /* People: one row, name and total side by side (scrolls if there are many) */
   .people-nav-title { display: none; }
@@ -1311,15 +1394,13 @@ body.category-note-page .category-detail-actions { display: none; }
   .app-switch-button { flex: 1 1 auto; padding: 0 3px; font-size: 11.5px; }
   .top-bar > .people-nav-box { padding-top: 8px; }
 
-  /* Meals: one section per row */
-  .meals-grid { grid-template-columns: 1fr; }
-
   .tracker-card .goal-progress-cell { width: 38px; }
   .tracker-card th, .tracker-card td { height: 32px; }
   .day-full { display: none; }
   .day-short { display: block; }
   .tracker-card td input[type="checkbox"] { width: 26px; }
   .work-grid { grid-template-columns: 1fr; }
+  .work-grid > .panel + .panel { border-inline-start: 0; border-block-start: 1px solid var(--line-strong); }
 
   .calendar-table-wrap { max-height: calc(100vh - 150px); }
   .calendar-editor-body { grid-template-columns: 1fr; }
@@ -1340,10 +1421,10 @@ body.category-note-page .category-detail-actions { display: none; }
 }
 /* Phones: large title header, segmented names, floating tab bar */
 @media (max-width: 899px) {
-  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  body { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
   .top-bar {
     gap: 12px;
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 10px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 10px;
     border-bottom: 0;
     background: var(--bg);
   }
@@ -1351,7 +1432,8 @@ body.category-note-page .category-detail-actions { display: none; }
   .top-controls::before { order: 0; flex: 1; min-width: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
   body[data-active-view="tracker"] .top-controls::before { content: "Routine"; }
   body[data-active-view="tasks"] .top-controls::before { content: "Tasks"; }
-  body[data-active-view="calendar"] .top-controls::before { content: "Calendar"; }
+  body[data-active-view="calendar"] .top-controls::before { content: "Planner"; }
+  body[data-active-view="week"] .top-controls::before { content: "Week"; }
   body[data-active-view="meals"] .top-controls::before { content: "Meals"; }
   body[data-active-view="summary"] .top-controls::before { content: "Summary"; }
   body[data-active-view="configuration"] .top-controls::before { content: "Configuration"; }
@@ -1384,10 +1466,11 @@ body.category-note-page .category-detail-actions { display: none; }
   }
   .tab { justify-content: center; min-height: 34px; border-radius: 9px; }
   .tab:hover { background: transparent; }
-  .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
 
   /* Page heading lives in the header on phones */
   #screen-title { display: none; }
+  .routine-heading > .view-title { display: none; }
+  .routine-heading.screen-bar { justify-content: flex-start; }
   body.subpage-active[data-active-view="tracker"] #screen-title { display: block; }
   .screen-bar { justify-content: flex-end; margin-bottom: 8px; }
   .screen-bar:not(:has(> :not(#screen-title):not([style*="none"]))) { margin: 0; }
@@ -1402,6 +1485,7 @@ body.category-note-page .category-detail-actions { display: none; }
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 50;
     flex: none;
+    flex-direction: column;
     gap: 2px;
     margin: 0;
     padding: 5px;
@@ -1412,6 +1496,13 @@ body.category-note-page .category-detail-actions { display: none; }
     backdrop-filter: blur(16px) saturate(1.6);
     box-shadow: 0 8px 28px rgba(16, 24, 40, .14);
   }
+  .app-area-tabs { display: flex; gap: 4px; padding: 0 4px 2px; border-bottom: 1px solid var(--line); }
+  .app-area-tabs button { flex: 1; padding: 5px 8px; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
+  .app-area-tabs button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 -2px var(--accent); }
+  .app-group-label { display: none; }
+  .app-view-group { flex-direction: row; }
+  body[data-active-area="personal"] [data-nav-group="planning"],
+  body[data-active-area="planning"] [data-nav-group="personal"] { display: none; }
   .app-switch-button {
     flex: 1 1 0;
     justify-content: center;
@@ -1423,14 +1514,11 @@ body.category-note-page .category-detail-actions { display: none; }
     font-weight: 500;
   }
   .app-switch-button:hover { background: transparent; }
-  .app-switch-button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: none; }
 }
 /* Phones: narrower tag columns so the task and note text get the room */
 @media (max-width: 560px) {
-  .task-item { grid-template-columns: 16px 40px 64px minmax(0, 1fr) 48px; gap: 6px; padding-left: 10px; }
+  .task-item, .log-item { grid-template-columns: 16px 40px 64px minmax(0, 1fr) 48px; column-gap: 6px; padding-left: 10px; }
   .task-item .day-chip, .task-item .task-inline-day, .task-item .task-source-chip, .log-item .day-chip, .log-type-chip { padding: 0 6px; font-size: 11px; }
-  .log-item { grid-template-columns: 40px 64px minmax(0, 1fr) auto; column-gap: 6px; padding-left: 32px; }
-  .log-item:has(.log-main > .mini-action) { grid-template-columns: 40px 64px minmax(0, 1fr) auto auto; }
   .task-drag-handle { width: 18px; }
 }
 
@@ -1444,23 +1532,8 @@ body.category-note-page .category-detail-actions { display: none; }
 .log-item .day-chip.day-chip { background: var(--gray-soft); color: var(--gray); }
 .task-item .task-inline-day.task-inline-day:hover { background: var(--line); }
 
-/* ---------- Log: tags on the first line, note on the second, outcome on the third ---------- */
-.log-item, .log-item:has(.log-main > .mini-action) {
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
-  row-gap: 3px;
-  padding: 7px 8px 7px 12px;
-}
-.log-item .day-chip { grid-column: 1; grid-row: 1; }
-.log-item .log-type-chip { grid-column: 2; grid-row: 1; }
-.log-main > .mini-action { grid-row: 1; grid-column: 4; }
-.log-main > .mini-action + .mini-action { grid-column: 5; }
-.log-copy { grid-column: 1 / -1; grid-row: 2; }
-.log-outcome { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
-.log-copy, .log-outcome { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; cursor: pointer; }
-.log-copy.expanded, .log-outcome.expanded { display: block; -webkit-line-clamp: unset; }
-
 /* ---------- Sidebar dividers: clearer ---------- */
-.top-bar > .people-nav-box, body.subpage-active .top-bar > .subpage-rail:not(:empty),
+.top-bar > .people-nav-box, .app-view-group + .app-view-group, body.subpage-active .top-bar > .subpage-rail:not(:empty),
 .subpage-rail .family-filter-block + .family-filter-block,
 .subpage-rail .summary-controls + *, .subpage-rail .household-side + * { padding-top: 14px; border-top: 1px solid #c3c8d0; }
 
@@ -1478,18 +1551,14 @@ body.category-note-page .category-detail-actions { display: none; }
   .screen-bar { min-height: 48px; margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--line-strong); }
   #screen-title { font-size: 17px; }
   #screen-content > *, .tracker-workspace { max-width: none; }
-  .tracker-workspace, .family-tasks-card, .calendar-card, .meals-page, .meals-col { gap: 0; }
-  .meals-columns { gap: 0; }
-  .meals-columns > .meals-col + .meals-col { border-left: 1px solid var(--line-strong); }
-  .tracker-card, .panel, .family-task-section, .completed-tasks, .calendar-table-wrap, .calendar-column-editor,
-  .goal-band-editor, #category-editor, #member-editor, .meal-card {
+  .family-tasks-card, .calendar-card { gap: 0; }
+  .family-task-section, .completed-tasks, .calendar-table-wrap, .calendar-column-editor,
+  .goal-band-editor, #category-editor, #member-editor {
     border: 0;
     border-bottom: 1px solid var(--line-strong);
     border-radius: 0;
     box-shadow: none;
   }
-  .work-grid { gap: 0; }
-  .work-grid > .panel + .panel { border-left: 1px solid var(--line-strong); }
   .family-task-section:has(#family-task-summary) { width: auto; }
   .family-task-summary-wrap { padding: 0 0 4px; }
   .calendar-table-wrap { max-height: calc(100vh - 49px); }
@@ -1502,6 +1571,7 @@ body.category-note-page .category-detail-actions { display: none; }
 }
 
 @media (max-width: 899px) {
+  .app-view-group + .app-view-group { padding-top: 0; border-top: 0; }
   .menu-button { width: 32px; height: 32px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
   .menu-button:hover { background: var(--surface); }
 }
@@ -1529,38 +1599,6 @@ body.category-note-page .category-detail-actions { display: none; }
 .tracker-card tbody tr:hover td:has(input:not(:checked):placeholder-shown), .tracker-card tbody tr:hover td:has(input[type="checkbox"]:not(:checked)) { background: var(--subtle); }
 .tracker-card td[class*="summary-goal-"], .tracker-card tbody tr:hover td[class*="summary-goal-"] { box-shadow: none; }
 
-/* ---------- Tasks & Log: one line each; open a row to see everything ---------- */
-.task-inline-text {
-  display: block;
-  height: 28px;
-  min-height: 28px;
-  padding: 0 8px;
-  overflow: hidden;
-  resize: none;
-  white-space: nowrap;
-  line-height: 28px;
-  font: inherit;
-  font-size: 14px;
-}
-.task-inline-text:focus { height: auto; field-sizing: content; padding: 4px 8px; white-space: pre-wrap; line-height: 1.4; }
-.log-item, .log-item:has(.log-main > .mini-action) {
-  grid-template-columns: 48px 96px minmax(0, 1fr) auto auto;
-  align-items: center;
-  row-gap: 2px;
-  min-height: 34px;
-  padding: 3px 8px 3px 36px;
-  cursor: pointer;
-}
-.log-item:hover { background: var(--subtle); }
-.log-item .log-copy { grid-column: 3; grid-row: 1; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-line-clamp: unset; cursor: pointer; }
-.log-item .log-outcome { display: none; grid-column: 3 / -1; grid-row: 2; }
-.log-item.expanded .log-copy { white-space: pre-wrap; }
-.log-item.expanded .log-outcome { display: block; -webkit-line-clamp: unset; }
-.log-item.expanded { align-items: start; }
-@media (max-width: 560px) {
-  .log-item, .log-item:has(.log-main > .mini-action) { grid-template-columns: 40px 64px minmax(0, 1fr) auto auto; column-gap: 6px; padding-left: 32px; }
-}
-
 /* ---------- Day tags run red (Mon) to green (Sun) ---------- */
 :is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-0 { background: #fee2e2; color: #991b1b; }
 :is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-1 { background: #ffedd5; color: #9a3412; }
@@ -1578,17 +1616,6 @@ body.category-note-page .category-detail-actions { display: none; }
 .task-item .task-source-chip.tag-c4 { background: #e0e7ff; color: #3730a3; }
 .task-item .task-source-chip.tag-c5 { background: #cffafe; color: #155e75; }
 .task-item.done :is(.day-chip, .task-inline-day, .task-source-chip) { background: var(--gray-soft); color: var(--muted); }
-
-/* ---------- Dinner: compact + beside each day's plans ---------- */
-.meal-day-row { grid-template-columns: 56px minmax(0, 1fr) 28px 64px; align-items: center; }
-.meal-day-row .meal-day-label { padding-top: 0; }
-.meal-add-btn { color: var(--accent); font-size: 18px; }
-.meal-add-btn:hover { background: var(--accent-soft); color: var(--accent); }
-.meal-empty { color: var(--faint); font-size: 13px; }
-.meal-day-total { padding-top: 0; }
-@media (max-width: 600px) {
-  .meal-day-row { grid-template-columns: 44px minmax(0, 1fr) 28px 48px; }
-}
 
 /* ---------- AI estimate ---------- */
 .btn-small { height: 26px; margin-left: 10px; padding: 0 10px; font-size: 12px; }
@@ -1653,7 +1680,7 @@ body.category-note-page .category-detail-actions { display: none; }
 
 /* Month calendar */
 .activity-month-nav { display: flex; align-items: center; gap: 4px; }
-.activity-month-nav strong { min-width: 140px; text-align: center; font-size: 14px; }
+.activity-month-label { min-width: 140px; text-align: center; font-size: 14px; font-weight: 400; }
 .activity-pick-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
 .activity-weekdays, .activity-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .activity-weekdays span { padding: 6px 8px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
@@ -1714,12 +1741,12 @@ body.category-note-page .category-detail-actions { display: none; }
   .activity-day { min-height: 64px; padding: 2px; }
   .activity-event { height: 18px; padding: 0 4px; font-size: 10px; }
   .activity-event button { display: none; }
-  .activity-month-nav strong { min-width: 0; font-size: 13px; }
+  .activity-month-label { min-width: 0; font-size: 13px; }
   .activity-weekdays span { padding: 4px; text-align: center; }
 }
 </style>
 </head>
-<body id="site-root" data-active-view="tracker">
+<body id="site-root" data-active-view="tracker" data-active-area="personal">
 <div class="auth-screen" id="auth-screen">
   <div class="auth-card">
     <h3 class="modal-title">Daily Progress</h3>
@@ -1739,7 +1766,8 @@ body.category-note-page .category-detail-actions { display: none; }
       <button class="btn" id="auth-create">Create Account</button>
       <button class="btn primary" id="auth-signin">Sign In</button>
     </div>
-    <div class="empty-state" id="auth-message"></div>
+    <div class="empty-state" id="auth-message" role="status"></div>
+    <button class="btn auth-retry" id="auth-retry" type="button" hidden>Retry connection</button>
   </div>
 </div>
 
@@ -1793,12 +1821,23 @@ body.category-note-page .category-detail-actions { display: none; }
       </div>
       <select id="week-select" aria-label="Week"></select>
       <nav class="app-switch" aria-label="Primary views">
-        <button class="app-switch-button active" id="app-switch-tracker" type="button" data-app-view="tracker">Routine</button>
-        <button class="app-switch-button" id="app-switch-tasks" type="button" data-app-view="tasks">Tasks</button>
-        <button class="app-switch-button" id="app-switch-calendar" type="button" data-app-view="calendar">Calendar</button>
-        <button class="app-switch-button" id="app-switch-meals" type="button" data-app-view="meals">Meals</button>
-        <button class="app-switch-button" id="app-switch-activities" type="button" data-app-view="activities">Activities</button>
-        <button class="app-switch-button" id="tracker-summary-link" type="button" data-app-view="summary">Summary</button>
+        <div class="app-area-tabs" role="group" aria-label="View group">
+          <button type="button" data-app-area="personal" aria-pressed="true">Personal</button>
+          <button type="button" data-app-area="planning" aria-pressed="false">Planning</button>
+        </div>
+        <div class="app-view-group" data-nav-group="personal" role="group" aria-label="Personal">
+          <div class="app-group-label" aria-hidden="true">Personal</div>
+          <button class="app-switch-button active" id="app-switch-tracker" type="button" data-app-view="tracker" aria-current="page">Routine</button>
+          <button class="app-switch-button" id="tracker-summary-link" type="button" data-app-view="summary">Summary</button>
+        </div>
+        <div class="app-view-group" data-nav-group="planning" role="group" aria-label="Planning">
+          <div class="app-group-label" aria-hidden="true">Planning</div>
+          <button class="app-switch-button" id="app-switch-week" type="button" data-app-view="week">Week</button>
+          <button class="app-switch-button" id="app-switch-tasks" type="button" data-app-view="tasks">Tasks</button>
+          <button class="app-switch-button" id="app-switch-meals" type="button" data-app-view="meals">Meals</button>
+          <button class="app-switch-button" id="app-switch-activities" type="button" data-app-view="activities">Activities</button>
+          <button class="app-switch-button" id="app-switch-calendar" type="button" data-app-view="calendar">Planner</button>
+        </div>
       </nav>
       </div>
       <div class="people-nav-box">
@@ -1812,7 +1851,7 @@ body.category-note-page .category-detail-actions { display: none; }
       <div class="screen-bar">
         <button class="btn" id="screen-back">Back to Routine</button>
         <button class="btn subpage-options-toggle" id="subpage-options-toggle" type="button">Options</button>
-        <span id="screen-title"></span>
+        <h2 class="view-title" id="screen-title"></h2>
       </div>
     <div id="screen-content"></div>
   </div>
@@ -1947,6 +1986,22 @@ body.category-note-page .category-detail-actions { display: none; }
     </div>
   </div>
 </div>
+<div class="modal" id="meal-plan-import-modal">
+  <div class="modal-content meal-ai-content">
+    <h3 class="modal-title">Import AI meal plan</h3>
+    <p class="transfer-note">Copy the prompt into your AI assistant, then paste its full reply below. Daily fills empty meal slots and adds missing recipe details. Every-day meals carry across weeks. For a different lunch or snack each day, set that section to By day before copying the prompt.</p>
+    <div class="meal-ai-row">
+      <button class="btn" id="meal-plan-import-copy" type="button">Copy prompt</button>
+      <span class="meal-copy-status" id="meal-plan-import-copy-status" role="status"></span>
+    </div>
+    <label class="field">AI reply<textarea id="meal-plan-import-response" rows="8" placeholder="Paste the AI’s full reply here"></textarea></label>
+    <div class="meal-ai-result" id="meal-plan-import-result" role="status"></div>
+    <div class="modal-actions">
+      <button class="btn" id="meal-plan-import-close" type="button">Close</button>
+      <button class="btn primary" id="meal-plan-import-apply" type="button">Import plan</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="meal-entry-modal">
   <div class="modal-content meal-entry-content" id="meal-entry-content" data-kind="home" data-mode="entry">
     <div class="meal-detail-head">
@@ -2060,6 +2115,28 @@ body.category-note-page .category-detail-actions { display: none; }
       </div>
     </main>
   </div>
+</div>
+<div class="modal" id="week-modal">
+  <section class="modal-content forecast" id="weekly-forecast" aria-label="Weekly overview">
+    <div class="forecast-toolbar">
+      <h2 class="view-title" id="forecast-week-label"></h2>
+      <div class="forecast-controls">
+        <button class="btn" type="button" data-forecast-week="-1" aria-label="Previous week">‹</button>
+        <button class="btn" type="button" data-forecast-week="0">This week</button>
+        <button class="btn" type="button" data-forecast-week="1" aria-label="Next week">›</button>
+        <details class="forecast-column-picker">
+          <summary class="btn">Columns</summary>
+          <div class="forecast-column-options">
+            <label><input type="checkbox" value="meals" checked> Meals</label>
+            <label><input type="checkbox" value="activities" checked> Activities</label>
+            <label><input type="checkbox" value="tasks" checked> Tasks</label>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="forecast-status" id="forecast-status" role="status"></div>
+    <div id="forecast-content"></div>
+  </section>
 </div>
 
 <div class="modal" id="category-detail-modal">
@@ -2251,6 +2328,9 @@ const DEFAULT_CATEGORY_MAP = Object.fromEntries(DEFAULT_CATEGORIES.map(category 
 const CLEAR_PASSWORD = "clear";
 const todayIndex = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
 let currentWeek = getYearWeek();
+let selectedWeek = currentWeek;
+let loadedRoutineWeek = null;
+let weekViewBusy = false;
 let categories = [...DEFAULT_CATEGORIES];
 let categoriesByKid = {};
 let defaultCategoriesByKid = {};
@@ -2328,6 +2408,15 @@ function formatYearWeek(value = "", weekOnly = false) {
   if (!match) return String(value);
   const week = `W${String(Number(match[2])).padStart(2, "0")}`;
   return weekOnly ? week : `${match[1].slice(-2)} ${week}`;
+}
+
+function weekDateRange(weekKey) {
+  const start = dateFromWeekKey(weekKey);
+  if (!start) return formatYearWeek(weekKey);
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + 6);
+  const format = new Intl.DateTimeFormat(undefined, {month:"short", day:"numeric", year:"numeric", timeZone:"UTC"});
+  return format.formatRange ? format.formatRange(start, end) : `${format.format(start)} – ${format.format(end)}`;
 }
 
 function setWeekSelectLabels(expanded = false) {
@@ -2440,8 +2529,14 @@ async function refreshLegacyImportOption() {
   if (row) row.style.display = canImportLegacy ? "flex" : "none";
 }
 
+function isFirebaseConnectionError(error) {
+  return ["unavailable", "deadline-exceeded", "auth/network-request-failed"].includes(error?.code) ||
+    /client is offline/i.test(error?.message || "");
+}
+
 function friendlyFirebaseError(error, fallback = "Something went wrong.") {
   const code = error?.code || "";
+  if (isFirebaseConnectionError(error)) return "Daily couldn’t connect to Firebase. Check your connection and try again.";
   if (code === "auth/email-already-in-use") return "That email already has an account. Use Sign In.";
   if (code === "auth/invalid-email") return "Enter a valid email address.";
   if (code === "auth/weak-password") return "Use a password with at least 6 characters.";
@@ -2704,11 +2799,12 @@ function buildShell() {
   const tabs = document.getElementById("kid-tabs");
   const views = document.getElementById("kid-views");
   tabs.innerHTML = "";
-  views.innerHTML = "";
+  views.innerHTML = `<header class="screen-bar routine-heading"><h2 class="view-title">Routine</h2><span class="routine-heading-date">${escapeHtml(weekDateRange(currentWeek))}</span></header>`;
   kids.forEach((kid, index) => {
     const tab = document.createElement("button");
     tab.className = `tab ${kid === activeKid ? "active" : ""}`;
     tab.dataset.kid = kid;
+    tab.setAttribute("aria-pressed", String(kid === activeKid));
     tab.innerHTML = `<span class="kid-name" data-initial="${escapeHtml(memberLabel(kid).slice(0, 1))}">${escapeHtml(memberLabel(kid))}</span><span class="rank-circle" id="rank-${kid}">$0</span>`;
     tabs.appendChild(tab);
 
@@ -2785,8 +2881,8 @@ async function saveData(kid) {
 }
 
 async function loadData(weekKey = currentWeek) {
+  loadedRoutineWeek = null;
   currentWeek = weekKey;
-  await ensureWeekOption(weekKey);
   const configurationDocs = await Promise.all(kids.map(kid => weekRef(weekKey).collection("configurations").doc(kid).get()));
   kids.forEach((kid, index) => {
     const snapshot = configurationDocs[index];
@@ -2814,6 +2910,7 @@ async function loadData(weekKey = currentWeek) {
   await loadFamilyTasks();
   await loadWeeklyPanels();
   updateTotals();
+  loadedRoutineWeek = weekKey;
 }
 
 function trackerHasActiveEdits() {
@@ -2823,7 +2920,7 @@ function trackerHasActiveEdits() {
 }
 
 async function refreshTrackerData(automatic = false) {
-  if (trackerRefreshInProgress || !currentUser || !householdId) return;
+  if (trackerRefreshInProgress || weekViewBusy || !currentUser || !householdId) return;
   if (automatic && (document.visibilityState !== "visible" || currentScreen || trackerHasActiveEdits())) return;
   trackerRefreshInProgress = true;
   const button = document.getElementById("tracker-refresh");
@@ -3122,7 +3219,7 @@ function dateFromWeekKey(weekKey) {
   if (!match) return null;
   const year = Number(match[1]);
   const week = Number(match[2]);
-  const simple = new Date(Date.UTC(year, 0, 1 + (week - 1) * 7));
+  const simple = new Date(Date.UTC(year, 0, 4 + (week - 1) * 7));
   const day = simple.getUTCDay() || 7;
   simple.setUTCDate(simple.getUTCDate() + 1 - day);
   return simple;
@@ -3472,7 +3569,11 @@ function syncSummaryControls() {
 
 function switchKid(kid) {
   activeKid = kid;
-  document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.kid === kid));
+  document.querySelectorAll(".tab").forEach(tab => {
+    const active = tab.dataset.kid === kid;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-pressed", String(active));
+  });
   document.querySelectorAll(".table-container").forEach(view => view.classList.toggle("active", view.id === kid));
 }
 
@@ -3694,7 +3795,7 @@ function renderLogList(kid) {
   list.innerHTML = entries.slice().reverse().map(entry => {
     const meta = logTypeMeta(entry.type);
     const type = meta.value;
-    const actions = logEditMode[kid] ? `<button class="mini-action" title="Edit" aria-label="Edit log entry" data-edit-log="${kid}" data-log-id="${entry.id}">✎</button><button class="mini-action delete" title="Delete" aria-label="Delete log entry" data-delete-log="${kid}" data-log-id="${entry.id}">×</button>` : "";
+    const actions = logEditMode[kid] ? `<div class="log-row-actions"><button class="mini-action" title="Edit" aria-label="Edit log entry" data-edit-log="${kid}" data-log-id="${entry.id}">✎</button><button class="mini-action delete" title="Delete" aria-label="Delete log entry" data-delete-log="${kid}" data-log-id="${entry.id}">×</button></div>` : "";
     return `<div class="log-item ${type}" title="Click to show the full note"><div class="log-main"><span class="day-chip day-${Number(entry.day)}">${days[Number(entry.day)] || "Any"}</span><span class="log-type-chip">${meta.label}</span><div class="log-copy">${escapeHtml(entry.note || "")}</div>${actions}</div>${(entry.outcome || "").trim() ? `<div class="log-outcome">${meta.outcome}: ${escapeHtml(entry.outcome)}</div>` : ""}</div>`;
   }).join("");
 }
@@ -3835,15 +3936,15 @@ async function populateWeekDropdown() {
   weeksSnap.forEach(doc => {
     seen.add(doc.id);
   });
-  seen.add(currentWeek);
+  seen.add(selectedWeek);
   [...seen].sort((a, b) => b.localeCompare(a, undefined, {numeric:true})).forEach(weekKey => {
-    select.appendChild(new Option(formatYearWeek(weekKey), weekKey, weekKey === currentWeek, weekKey === currentWeek));
+    select.appendChild(new Option(formatYearWeek(weekKey), weekKey, weekKey === selectedWeek, weekKey === selectedWeek));
   });
   select.appendChild(new Option("Add New", "__add_new__"));
   setWeekSelectLabels(false);
 }
 
-async function ensureWeekOption(weekKey) {
+function ensureWeekOption(weekKey) {
   const select = document.getElementById("week-select");
   if (![...select.options].some(option => option.value === weekKey)) {
     select.prepend(new Option(formatYearWeek(weekKey), weekKey, true, true));
@@ -3853,23 +3954,53 @@ async function ensureWeekOption(weekKey) {
 }
 
 async function addHistoricalWeek() {
-  const entered = prompt("Week to add, like 26 W07:", formatYearWeek(previousWeekKey()));
+  const entered = prompt("Week to add, like 26 W07:", formatYearWeek(previousWeekKey(selectedWeek)));
   if (entered === null) return;
   const weekKey = normalizeYearWeek(entered);
   if (!validYearWeek(weekKey)) {
     alert("Use the format YY W##.");
-    document.getElementById("week-select").value = currentWeek;
+    ensureWeekOption(selectedWeek);
     return;
   }
   const existing = document.getElementById("week-select");
   if ([...existing.options].some(option => option.value === weekKey)) {
     alert("That week already exists.");
-    existing.value = currentWeek;
+    ensureWeekOption(selectedWeek);
     return;
   }
   await weekRef(weekKey).set({timestamp:new Date(), historical:true}, {merge:true});
   await populateWeekDropdown();
-  await loadData(weekKey);
+  await selectSharedWeek(weekKey);
+}
+
+async function selectSharedWeek(weekKey) {
+  if (weekViewBusy || forecastBusy || (trackerRefreshInProgress && !currentScreen)) {
+    ensureWeekOption(selectedWeek);
+    return;
+  }
+  selectedWeek = weekKey;
+  ensureWeekOption(weekKey);
+  if (currentScreen?.modalId === "week-modal") await loadForecast();
+  else if (currentScreen?.modalId === "meals-modal") await openMeals();
+  else if (!currentScreen) await openRoutine();
+}
+
+async function openRoutine() {
+  if (weekViewBusy) return;
+  const previousScreen = currentScreen;
+  if (loadedRoutineWeek !== selectedWeek) {
+    weekViewBusy = true;
+    try {
+      await loadData(selectedWeek);
+    } catch (error) {
+      console.error("Could not load Routine for the selected week", error);
+      alert(friendlyFirebaseError(error, "Could not load Routine for that week."));
+      return;
+    } finally {
+      weekViewBusy = false;
+    }
+  }
+  if (previousScreen === currentScreen) showTrackerScreen();
 }
 
 
@@ -4792,7 +4923,7 @@ function refreshCalendarTotals() {
   });
 }
 
-/* ---- Meals & spending: plan, estimate and track food and household costs for the week ---- */
+/* ---- Weekly meal plan and estimated costs ---- */
 const MEAL_KINDS = [{key:"home", label:"Home"}, {key:"out", label:"Eat out"}, {key:"takeout", label:"Takeout"}, {key:"skip", label:"Skip"}];
 const DEFAULT_MEAL_SECTIONS = [
   {key:"breakfast", label:"Breakfast", repeat:"daily"},
@@ -4800,7 +4931,6 @@ const DEFAULT_MEAL_SECTIONS = [
   {key:"snacks", label:"Snacks", repeat:"daily"},
   {key:"dinner", label:"Dinner", repeat:"week"}
 ];
-const SPEND_CATEGORIES = ["Groceries", "Eating out", "Household", "Toiletries", "Other"];
 const HOUSEHOLD_CATEGORIES = ["Household", "Toiletries"];
 const MEAL_STORES = {
   metcalfes:"https://www.shopmetcalfes.com/online/metcalfeswauwatosa/search?q={q}",
@@ -4810,8 +4940,8 @@ let mealSections = DEFAULT_MEAL_SECTIONS.map(section => ({...section}));
 let mealConfig = {routines:{}, prices:{}, people:0, eatOutPerPerson:15, store:"metcalfes", storeUrl:""};
 let mealsData = {};
 let mealHousehold = [];
-let mealSpending = [];
 let mealsWeek = null;
+let mealPlanImportWeek = null;
 let mealSaveTimer = null;
 let mealConfigTimer = null;
 let activeMealEdit = null;
@@ -4881,10 +5011,11 @@ function normalizeMealEntry(raw = {}) {
     instructions:String(raw.instructions || "")
   };
 }
+function rawMealEntries(raw) {
+  return Array.isArray(raw) ? raw : raw ? [raw] : [];
+}
 function dayEntries(day, key) {
-  const raw = mealsData?.[day]?.[key];
-  if (!raw) return [];
-  return (Array.isArray(raw) ? raw : [raw]).filter(Boolean).map(normalizeMealEntry)
+  return rawMealEntries(mealsData?.[day]?.[key]).filter(Boolean).map(normalizeMealEntry)
     .filter(entry => entry.title || entry.ingredients || entry.instructions || entry.kind !== "home" || entry.cost !== null);
 }
 function setDayEntries(day, key, list) {
@@ -4954,60 +5085,39 @@ function routineWeekCost(key) {
   const routine = routineFor(key);
   return routine.cost !== null ? routine.cost * 7 : ingredientEstimate(routine.ingredients).sum;
 }
-function mealPlanTotals() {
-  const totals = {groceries:0, eatingOut:0, household:0};
-  dailySections().forEach(section => { totals.groceries += routineWeekCost(section.key); });
+function mealPlanTotal() {
+  let total = dailySections().reduce((sum, section) => sum + routineWeekCost(section.key), 0);
   days.forEach((day, index) => weekSections().forEach(section => dayEntries(index, section.key).forEach(entry => {
-    if (entryIsOut(entry)) totals.eatingOut += entryCost(entry);
-    else totals.groceries += entryCost(entry);
+    total += entryCost(entry);
   })));
-  mealHousehold.forEach(item => { totals.household += (Number(item.price) || 0) * (Number(item.qty) || 1); });
-  totals.total = totals.groceries + totals.eatingOut + totals.household;
-  return totals;
-}
-function mealSpentTotals() {
-  const by = Object.fromEntries(SPEND_CATEGORIES.map(category => [category, 0]));
-  mealSpending.forEach(item => {
-    const category = SPEND_CATEGORIES.includes(item.category) ? item.category : "Other";
-    by[category] += Number(item.amount) || 0;
-  });
-  return {by, total:Object.values(by).reduce((sum, value) => sum + value, 0)};
+  return mealHousehold.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), total);
 }
 
-async function loadMeals() {
-  mealsWeek = currentWeek;
-  try {
-    const doc = await mealSectionsRef().get();
-    const data = doc.exists ? doc.data() : {};
-    const saved = Array.isArray(data.sections) ? data.sections.filter(section => section?.key && section?.label) : [];
-    mealSections = (saved.length ? saved : DEFAULT_MEAL_SECTIONS).map(section => ({
-      key:section.key,
-      label:section.label,
-      repeat:section.repeat === "week" || section.repeat === "daily" ? section.repeat : (/dinner|supper/i.test(section.label) ? "week" : "daily")
-    }));
-    mealConfig = {
+function configuredMealSections(data) {
+  const saved = Array.isArray(data.sections) ? data.sections.filter(section => section?.key && section?.label) : [];
+  return (saved.length ? saved : DEFAULT_MEAL_SECTIONS).map(section => ({
+    key:section.key,
+    label:section.label,
+    repeat:section.repeat === "week" || section.repeat === "daily" ? section.repeat : (/dinner|supper/i.test(section.label) ? "week" : "daily")
+  }));
+}
+
+async function loadMeals(weekKey = selectedWeek) {
+  const [configDoc, planDoc] = await Promise.all([mealSectionsRef().get(), mealsRef(weekKey).get()]);
+  const data = configDoc.data() || {};
+  const plan = planDoc.data() || {};
+  mealsWeek = weekKey;
+  mealSections = configuredMealSections(data);
+  mealConfig = {
       routines:data.routines && typeof data.routines === "object" ? data.routines : {},
       prices:data.prices && typeof data.prices === "object" ? data.prices : {},
       people:Number(data.people) || 0,
       eatOutPerPerson:data.eatOutPerPerson === undefined ? 15 : Number(data.eatOutPerPerson) || 0,
       store:data.store || "metcalfes",
       storeUrl:data.storeUrl || ""
-    };
-  } catch (error) {
-    console.error("Meal settings load failed", error);
-  }
-  try {
-    const doc = await mealsRef(mealsWeek).get();
-    const data = doc.exists ? doc.data() : {};
-    mealsData = data.days && typeof data.days === "object" ? data.days : {};
-    mealHousehold = Array.isArray(data.household) ? data.household : [];
-    mealSpending = Array.isArray(data.spending) ? data.spending : [];
-  } catch (error) {
-    console.error("Meals load failed", error);
-    mealsData = {};
-    mealHousehold = [];
-    mealSpending = [];
-  }
+  };
+  mealsData = plan.days && typeof plan.days === "object" ? plan.days : {};
+  mealHousehold = Array.isArray(plan.household) ? plan.household : [];
 }
 
 async function saveMeals() {
@@ -5015,7 +5125,8 @@ async function saveMeals() {
   mealSaveTimer = null;
   const weekKey = mealsWeek || currentWeek;
   try {
-    await mealsRef(weekKey).set({days:mealsData, household:mealHousehold, spending:mealSpending, week:weekKey, updatedAt:new Date()});
+    const plan = {days:mealsData, household:mealHousehold, week:weekKey, updatedAt:new Date()};
+    await mealsRef(weekKey).set(plan, {mergeFields:Object.keys(plan)});
   } catch (error) {
     console.error("Meals save failed", error);
     alert("Meals did not save. Check your connection and that this account belongs to the household.");
@@ -5041,75 +5152,102 @@ function scheduleMealConfigSave() {
 }
 
 /* ---- Rendering ---- */
-function mealProgressRow(label, planned, spent) {
-  const ratio = planned > 0 ? spent / planned : (spent > 0 ? 1.01 : 0);
-  const over = spent > planned && spent > 0;
-  return `<div class="meal-budget-row"><span class="meal-budget-label">${escapeHtml(label)}</span><span class="meal-budget-bar"><span class="${over ? "over" : ""}" style="width:${Math.min(100, Math.round(ratio * 100))}%"></span></span><span class="meal-budget-amount"><strong>${money(spent)}</strong> of ${money(planned)}</span></div>`;
-}
 function mealsOverviewHtml() {
-  const plan = mealPlanTotals();
-  const spent = mealSpentTotals();
-  const left = plan.total - spent.total;
-  return `<section class="meal-card meal-overview"><div class="card-head"><span>This week</span><span class="card-head-meta">${escapeHtml(mealWeekLabel())}<button class="btn btn-small" type="button" data-meal-ai-open>✨ Estimate with AI</button></span></div>
-    <div class="meal-stats">
-      <div class="meal-stat"><span class="meal-stat-label">Planned</span><span class="meal-stat-value">${money(plan.total)}</span><span class="meal-stat-note">estimated for the week</span></div>
-      <div class="meal-stat"><span class="meal-stat-label">Spent</span><span class="meal-stat-value">${money(spent.total)}</span><span class="meal-stat-note">${plan.total > 0 ? `${Math.round(spent.total / plan.total * 100)}% of plan` : "logged so far"}</span></div>
-      <div class="meal-stat ${left < 0 ? "over" : ""}"><span class="meal-stat-label">${left < 0 ? "Over plan" : "Left"}</span><span class="meal-stat-value">${money(Math.abs(left))}</span><span class="meal-stat-note">${left < 0 ? "above the estimate" : "before reaching the plan"}</span></div>
+  return `<section class="meal-card meal-overview"><div class="card-head">
+    <span>${escapeHtml(weekDateRange(mealsWeek || selectedWeek))}</span>
+    <div class="card-head-meta"><span>Estimated total <strong>${money(mealPlanTotal())}</strong></span>
+      <button class="btn btn-small" type="button" data-meal-plan-import>Import AI plan</button>
+      <button class="btn btn-small" type="button" data-meal-ai-open>✨ Estimate with AI</button>
     </div>
-    <div class="meal-budget">
-      ${mealProgressRow("Groceries", plan.groceries, spent.by.Groceries)}
-      ${mealProgressRow("Eating out", plan.eatingOut, spent.by["Eating out"])}
-      ${mealProgressRow("Household & toiletries", plan.household, spent.by.Household + spent.by.Toiletries)}
-      ${spent.by.Other ? mealProgressRow("Other", 0, spent.by.Other) : ""}
-    </div></section>`;
+  </div></section>`;
 }
+
+function mealSectionHeading(label, estimate, totalId = "") {
+  const id = totalId ? ` id="${escapeAttr(totalId)}"` : "";
+  return `<header class="card-head meal-section-head"><h3>${escapeHtml(label)}</h3>
+    <span class="card-head-meta"><strong${id}>${money(estimate)}</strong> / week</span>
+  </header>`;
+}
+
 function everydayHtml() {
   const sections = dailySections();
-  if (!sections.length) return "";
   const rows = sections.map(section => {
     const routine = routineFor(section.key);
     const hasRecipe = routine.ingredients.trim() || routine.instructions.trim();
-    return `<div class="meal-line"><span class="meal-line-label">${escapeHtml(section.label)}</span><input class="meal-inline" type="text" value="${escapeAttr(routine.title)}" placeholder="What's usual?" aria-label="${escapeAttr(section.label)}" data-routine-field="title" data-key="${escapeAttr(section.key)}"><label class="money-input" title="Cost per day"><span>$</span><input type="number" min="0" step="0.01" value="${routine.cost ?? ""}" placeholder="0" aria-label="${escapeAttr(section.label)} cost per day" data-routine-field="cost" data-key="${escapeAttr(section.key)}"></label><span class="meal-line-unit">/ day</span><span class="meal-line-total" id="routine-week-${escapeAttr(section.key)}">${money(routineWeekCost(section.key))}</span><button class="mini-action meal-open${hasRecipe ? " has-recipe" : ""}" type="button" title="Ingredients and instructions" aria-label="${escapeAttr(section.label)} recipe" data-routine-open="${escapeAttr(section.key)}">${hasRecipe ? "☰" : "+"}</button></div>`;
+    return `<div class="meal-row meal-plan-row meal-line">
+      <span class="meal-row-label">${escapeHtml(section.label)}</span>
+      <input class="meal-inline" type="text" value="${escapeAttr(routine.title)}" placeholder="Usual meal" aria-label="${escapeAttr(section.label)}" data-routine-field="title" data-key="${escapeAttr(section.key)}">
+      <div class="meal-row-price">
+        <label class="money-input"><span>$</span><input type="number" min="0" step="0.01" value="${routine.cost ?? ""}" placeholder="0" aria-label="${escapeAttr(section.label)} cost per day" data-routine-field="cost" data-key="${escapeAttr(section.key)}"><span class="meal-line-unit">/ day</span></label>
+        <span class="meal-line-total"><span id="routine-week-${escapeAttr(section.key)}">${money(routineWeekCost(section.key))}</span> / week</span>
+      </div>
+      <button class="mini-action meal-open${hasRecipe ? " has-recipe" : ""}" type="button" title="Ingredients and instructions" aria-label="${escapeAttr(section.label)} recipe" data-routine-open="${escapeAttr(section.key)}">${hasRecipe ? "☰" : "+"}</button>
+    </div>`;
   }).join("");
   const weekTotal = sections.reduce((sum, section) => sum + routineWeekCost(section.key), 0);
-  return `<section class="meal-card"><div class="card-head"><span>Every day</span><span class="card-head-meta">Same each day · <strong id="routine-total">${money(weekTotal)}</strong> / week</span></div><div class="meal-lines">${rows}</div></section>`;
+  return `<section class="meal-card">
+    ${mealSectionHeading("Every day", weekTotal, "routine-total")}
+    <div>${rows}</div>
+    <details class="meal-routine-add">
+      <summary>Add recurring meal</summary>
+      <form class="meal-row meal-add-row" data-add-routine-section>
+        <input class="meal-add-input" name="label" type="text" placeholder="e.g. Afternoon snack" aria-label="Recurring meal name" maxlength="60" required>
+        <button class="btn" type="submit">Add</button>
+        <span role="status"></span>
+      </form>
+    </details>
+  </section>`;
 }
 function planSectionHtml(section) {
   const isThisWeek = (mealsWeek || currentWeek) === getYearWeek();
+  const hasPrice = ({entry, cost}) => entry.kind !== "skip" && (entry.cost !== null || cost > 0);
+  const price = (amount, estimated) => `${estimated ? "≈" : ""}${money(amount)}`;
   let sectionTotal = 0;
   const rows = days.map((day, index) => {
-    const entries = dayEntries(index, section.key);
-    const dayTotal = entries.reduce((sum, entry) => sum + entryCost(entry), 0);
+    const entries = dayEntries(index, section.key).map(entry => ({entry, cost:entryCost(entry)}));
+    const dayTotal = entries.reduce((sum, item) => sum + item.cost, 0);
     sectionTotal += dayTotal;
-    const chips = entries.map((entry, entryIndex) => {
+    const mealButtons = entries.map(({entry, cost}, entryIndex) => {
       const kind = MEAL_KINDS.find(item => item.key === entry.kind)?.label || "Home";
-      const estimate = entry.kind !== "skip" && entry.cost === null;
-      return `<button class="meal-entry kind-${entry.kind}" type="button" data-entry-open data-day="${index}" data-key="${escapeAttr(section.key)}" data-index="${entryIndex}"><span class="meal-kind">${kind}</span>${entry.who ? `<span class="meal-who">${escapeHtml(entry.who)}</span>` : ""}<span class="meal-title">${escapeHtml(entry.title || (entry.kind === "skip" ? "No meal" : entryIsOut(entry) ? (entry.place || "Eating out") : "Untitled"))}</span><span class="meal-cost" title="${estimate ? "Estimate" : "Your cost"}">${entry.kind === "skip" ? "" : `${estimate ? "≈" : ""}${money(entryCost(entry))}`}</span></button>`;
+      const name = entry.title || (entry.kind === "skip" ? "No meal" : entryIsOut(entry) ? (entry.place || "Eating out") : "New meal");
+      const detail = [
+        entry.kind !== "skip" ? kind : "",
+        entry.who,
+        entries.length > 1 && hasPrice({entry, cost}) ? price(cost, entry.cost === null) : ""
+      ].filter(Boolean).join(" · ");
+      return `<button class="meal-entry kind-${entry.kind}" type="button" data-entry-open data-day="${index}" data-key="${escapeAttr(section.key)}" data-index="${entryIndex}">
+        <span class="meal-title">${escapeHtml(name)}</span>
+        ${detail ? `<span class="meal-entry-meta">${escapeHtml(detail)}</span>` : ""}
+      </button>`;
     }).join("");
-    return `<div class="meal-day-row${isThisWeek && index === todayIndex ? " today" : ""}"><div class="meal-day-label"><strong>${day}</strong><span>${escapeHtml(mealDayLabel(index))}</span></div><div class="meal-day-entries">${chips || `<span class="meal-empty">—</span>`}</div><button class="mini-action meal-add-btn" type="button" title="Add to ${escapeAttr(day)}" aria-label="Add ${escapeAttr(section.label.toLowerCase())} for ${escapeAttr(day)}" data-entry-add data-day="${index}" data-key="${escapeAttr(section.key)}">+</button><div class="meal-day-total">${dayTotal ? money(dayTotal) : ""}</div></div>`;
+    const hasEstimate = entries.some(item => hasPrice(item) && item.entry.cost === null);
+    return `<div class="meal-row meal-plan-row meal-day-row${isThisWeek && index === todayIndex ? " today" : ""}">
+      <div class="meal-row-label meal-day-label"><span class="meal-day-name">${day}</span><span class="meal-day-date">${escapeHtml(mealDayLabel(index))}</span></div>
+      <div class="meal-day-entries">${mealButtons || '<span class="meal-empty">No meal planned</span>'}</div>
+      <span class="meal-row-price" title="Estimated cost">${entries.some(hasPrice) ? price(dayTotal, hasEstimate) : ""}</span>
+      <button class="mini-action meal-add-btn" type="button" title="Add to ${escapeAttr(day)}" aria-label="Add ${escapeAttr(section.label.toLowerCase())} for ${escapeAttr(day)}" data-entry-add data-day="${index}" data-key="${escapeAttr(section.key)}">+</button>
+    </div>`;
   }).join("");
-  return `<section class="meal-card"><div class="card-head"><span>${escapeHtml(section.label)}</span><span class="card-head-meta">By day · <strong>${money(sectionTotal)}</strong> / week</span></div><div class="meal-days">${rows}</div></section>`;
+  return `<section class="meal-card">${mealSectionHeading(section.label, sectionTotal)}<div>${rows}</div></section>`;
 }
 function householdHtml() {
   const total = mealHousehold.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
   const options = selected => HOUSEHOLD_CATEGORIES.map(category => `<option ${category === selected ? "selected" : ""}>${category}</option>`).join("");
-  const rows = mealHousehold.map(item => `<div class="meal-item-row"><input class="meal-inline" type="text" value="${escapeAttr(item.name || "")}" aria-label="Item" data-household-field="name" data-id="${escapeAttr(item.id)}"><select class="meal-select" aria-label="Type" data-household-field="category" data-id="${escapeAttr(item.id)}">${options(item.category)}</select><label class="money-input"><span>$</span><input type="number" min="0" step="0.01" value="${item.price ?? ""}" placeholder="0" aria-label="Price" data-household-field="price" data-id="${escapeAttr(item.id)}"></label>${storeLink(item.name || "")}<button class="mini-action delete" type="button" aria-label="Remove" data-household-remove="${escapeAttr(item.id)}">×</button></div>`).join("");
-  return `<section class="meal-card"><div class="card-head"><span>Household &amp; toiletries</span><span class="card-head-meta" id="meal-household-total">${money(total)}</span></div>
-    <div class="meal-add-row"><input class="meal-add-input" id="household-new-name" type="text" placeholder="Add item — paper towels, toothpaste…" aria-label="New household item"><select class="meal-select" id="household-new-category" aria-label="Type">${options("Household")}</select><button class="btn" type="button" data-household-add>Add</button></div>
-    <div class="meal-items">${rows || `<div class="empty-state">Nothing on the list this week.</div>`}</div></section>`;
-}
-function spendingHtml() {
-  const spent = mealSpentTotals();
-  const dayOptionsHtml = `<option value="">Day</option>` + days.map((day, index) => `<option value="${index}" ${index === todayIndex && (mealsWeek || currentWeek) === getYearWeek() ? "selected" : ""}>${day}</option>`).join("");
-  const rows = mealSpending.slice().reverse().map(item => `<div class="meal-spend-row"><span class="day-chip">${escapeHtml(days[Number(item.day)] || "—")}</span><span class="spend-chip spend-${escapeAttr(String(item.category || "Other").toLowerCase().replace(/[^a-z]+/g, "-"))}">${escapeHtml(item.category || "Other")}</span><span class="meal-spend-place">${escapeHtml(item.place || "")}</span><span class="meal-spend-amount">${money(item.amount)}</span><button class="mini-action delete" type="button" aria-label="Remove" data-spend-remove="${escapeAttr(item.id)}">×</button></div>`).join("");
-  return `<section class="meal-card"><div class="card-head"><span>Spending log</span><span class="card-head-meta"><strong>${money(spent.total)}</strong> spent</span></div>
-    <div class="meal-add-row meal-spend-add"><select class="meal-select" id="spend-new-day" aria-label="Day">${dayOptionsHtml}</select><select class="meal-select" id="spend-new-category" aria-label="Category">${SPEND_CATEGORIES.map(category => `<option>${category}</option>`).join("")}</select><input class="meal-add-input" id="spend-new-place" type="text" placeholder="Where" aria-label="Where"><label class="money-input"><span>$</span><input id="spend-new-amount" type="number" min="0" step="0.01" placeholder="0" aria-label="Amount"></label><button class="btn primary" type="button" data-spend-add>Log</button></div>
-    <div class="meal-items">${rows || `<div class="empty-state">Log every grocery run and meal out here — even the quick ones — to see the real total.</div>`}</div></section>`;
+  const rows = mealHousehold.map(item => `<div class="meal-row meal-item-row">
+    <input class="meal-inline" type="text" value="${escapeAttr(item.name || "")}" aria-label="Item" data-household-field="name" data-id="${escapeAttr(item.id)}">
+    <select class="meal-select" aria-label="Type" data-household-field="category" data-id="${escapeAttr(item.id)}">${options(item.category)}</select>
+    <label class="money-input"><span>$</span><input type="number" min="0" step="0.01" value="${item.price ?? ""}" placeholder="0" aria-label="Price" data-household-field="price" data-id="${escapeAttr(item.id)}"></label>
+    <div class="meal-item-actions">${storeLink(item.name || "")}<button class="mini-action delete" type="button" aria-label="Remove" data-household-remove="${escapeAttr(item.id)}">×</button></div>
+  </div>`).join("");
+  return `<section class="meal-card">${mealSectionHeading("Household & toiletries", total, "meal-household-total")}
+    <div class="meal-row meal-add-row"><input class="meal-add-input" id="household-new-name" type="text" placeholder="Add an item" aria-label="New household item"><select class="meal-select" id="household-new-category" aria-label="Type">${options("Household")}</select><button class="btn" type="button" data-household-add>Add</button></div>
+    <div>${rows || '<div class="meal-row meal-empty">No household items this week</div>'}</div>
+  </section>`;
 }
 function renderMeals() {
   const root = document.getElementById("meals-grid");
   if (!root) return;
-  root.innerHTML = `<div id="meals-overview">${mealsOverviewHtml()}</div><div class="meals-columns"><div class="meals-col">${everydayHtml()}${weekSections().map(planSectionHtml).join("")}</div><div class="meals-col">${householdHtml()}${spendingHtml()}</div></div>`;
+  root.innerHTML = `<div id="meals-overview">${mealsOverviewHtml()}</div><div class="meals-columns"><div class="meals-col">${everydayHtml()}${weekSections().map(planSectionHtml).join("")}</div><div class="meals-col">${householdHtml()}</div></div>`;
   updateGroceryCount();
 }
 function refreshMealTotals() {
@@ -5126,11 +5264,28 @@ function refreshMealTotals() {
   updateGroceryCount();
 }
 async function openMeals() {
-  if (mealSaveTimer) await saveMeals();
-  if (mealConfigTimer) await saveMealConfig();
-  await loadMeals();
-  renderMeals();
-  openMainScreen("meals-modal", `Meals & spending · ${formatYearWeek(mealsWeek, true)}`);
+  if (weekViewBusy) return;
+  const previousScreen = currentScreen;
+  const weekKey = selectedWeek;
+  weekViewBusy = true;
+  try {
+    if (mealSaveTimer) await saveMeals();
+    if (mealConfigTimer) await saveMealConfig();
+    await loadMeals(weekKey);
+    if (previousScreen !== currentScreen) return;
+    renderMeals();
+    if (currentScreen?.modalId !== "meals-modal") openMainScreen("meals-modal", "Meals");
+  } catch (error) {
+    if (previousScreen !== currentScreen) return;
+    console.error("Could not load Meals for the selected week", error);
+    if (currentScreen?.modalId === "meals-modal" && mealsWeek) {
+      selectedWeek = mealsWeek;
+      ensureWeekOption(selectedWeek);
+    }
+    alert(friendlyFirebaseError(error, "Could not load Meals for that week."));
+  } finally {
+    weekViewBusy = false;
+  }
 }
 
 /* ---- AI cost estimate: copy a request, paste the reply back ---- */
@@ -5197,6 +5352,154 @@ function parseAiJson(text) {
   if (start < 0 || end <= start) throw new Error("No JSON found");
   return JSON.parse(body.slice(start, end + 1));
 }
+
+function mealPlanImportPrompt() {
+  const slots = days.flatMap((day, index) => weekSections().map(section => ({
+    day, section:section.key, label:section.label,
+    existing:dayEntries(index, section.key).map(entry => ({
+      title:entry.title, kind:entry.kind, hasIngredients:!!entry.ingredients.trim(), hasInstructions:!!entry.instructions.trim()
+    }))
+  })));
+  const routines = dailySections().map(section => {
+    const saved = routineFor(section.key);
+    return {section:section.key, label:section.label, title:saved.title,
+      hasIngredients:!!saved.ingredients.trim(), hasInstructions:!!saved.instructions.trim()};
+  });
+  return `Make a meal plan for ${weekDateRange(mealPlanImportWeek || selectedWeek)} for ${householdSize()} people.
+For each empty byDay slot, suggest one meal. For existing home-cooked meals with missing ingredients or instructions, use their exact titles and supply the missing details. Leave other existing meals alone.
+For each everyDay section, suggest one repeatable meal or snack, or use its existing title to complete its recipe.
+Give ingredient quantities and short, numbered preparation steps. Include any dietary preferences I add to this request.
+Return one JSON code block using the exact section keys and day labels below. Use an empty array when nothing needs adding.
+{"byDay":[{"day":"Mon","section":"dinner","title":"","ingredients":[""],"instructions":[""]}],"everyDay":[{"section":"lunch","title":"","ingredients":[""],"instructions":[""]}]}
+
+${JSON.stringify({byDay:slots, everyDay:routines}, null, 2)}`;
+}
+
+function openMealPlanImport() {
+  mealPlanImportWeek = mealsWeek || selectedWeek;
+  document.getElementById("meal-plan-import-copy-status").textContent = "";
+  const result = document.getElementById("meal-plan-import-result");
+  result.className = "meal-ai-result";
+  result.textContent = "";
+  openModal("meal-plan-import-modal");
+}
+
+function importMealPlan(weekKey, data) {
+  const planRef = mealsRef(weekKey);
+  const settingsRef = mealSectionsRef();
+  const text = value => typeof value === "string" ? value.trim() : "";
+  const lines = value => Array.isArray(value) ? value.map(text).filter(Boolean).join("\n") : text(value);
+  return db.runTransaction(async transaction => {
+    const [planDoc, settingsDoc] = await Promise.all([transaction.get(planRef), transaction.get(settingsRef)]);
+    const plan = planDoc.data() || {};
+    const settings = settingsDoc.data() || {};
+    const sections = configuredMealSections(settings);
+    const mealDays = {...plan.days};
+    const routines = {...settings.routines};
+    const counts = {added:0, updated:0, recurring:0};
+
+    for (const item of Array.isArray(data.byDay) ? data.byDay : []) {
+      const section = sections.find(entry => entry.repeat === "week" && entry.key === item?.section);
+      const dayIndex = days.findIndex(day => day.toLowerCase() === text(item?.day).toLowerCase());
+      const title = text(item?.title);
+      if (!section || dayIndex < 0 || !title) continue;
+      const ingredients = lines(item.ingredients);
+      const instructions = lines(item.instructions);
+      const day = mealDays[dayIndex] || {};
+      const entries = rawMealEntries(day[section.key]).filter(Boolean);
+      if (!entries.length) {
+        mealDays[dayIndex] = {...day, [section.key]:[normalizeMealEntry({title, ingredients, instructions})]};
+        counts.added++;
+        continue;
+      }
+      const index = entries.findIndex(entry =>
+        (!entry.kind || entry.kind === "home") && text(entry.title).toLowerCase() === title.toLowerCase()
+      );
+      if (index < 0) continue;
+      const entry = entries[index];
+      const addIngredients = !text(entry.ingredients) && ingredients;
+      const addInstructions = !text(entry.instructions) && instructions;
+      if (!addIngredients && !addInstructions) continue;
+      entries[index] = {...entry,
+        ingredients:addIngredients || entry.ingredients || "",
+        instructions:addInstructions || entry.instructions || ""};
+      mealDays[dayIndex] = {...day, [section.key]:entries};
+      counts.updated++;
+    }
+
+    for (const item of Array.isArray(data.everyDay) ? data.everyDay : []) {
+      const section = sections.find(entry => entry.repeat === "daily" && entry.key === item?.section);
+      const title = text(item?.title);
+      if (!section || !title) continue;
+      const saved = routines[section.key] || {};
+      const savedTitle = text(saved.title);
+      if (savedTitle && savedTitle.toLowerCase() !== title.toLowerCase()) continue;
+      const ingredients = lines(item.ingredients);
+      const instructions = lines(item.instructions);
+      const addIngredients = !text(saved.ingredients) && ingredients;
+      const addInstructions = !text(saved.instructions) && instructions;
+      if (savedTitle && !addIngredients && !addInstructions) continue;
+      routines[section.key] = {...saved, title:savedTitle || title,
+        ingredients:addIngredients || saved.ingredients || "",
+        instructions:addInstructions || saved.instructions || ""};
+      counts.recurring++;
+    }
+
+    const updatedAt = new Date();
+    if (counts.added || counts.updated) {
+      transaction.set(planRef, {days:mealDays, week:weekKey, updatedAt}, {mergeFields:["days", "week", "updatedAt"]});
+    }
+    if (counts.recurring) {
+      transaction.set(settingsRef, {routines, updatedAt}, {mergeFields:["routines", "updatedAt"]});
+    }
+    return counts;
+  });
+}
+
+async function applyMealPlanImport() {
+  const button = document.getElementById("meal-plan-import-apply");
+  if (button.disabled) return;
+  const result = document.getElementById("meal-plan-import-result");
+  const weekKey = mealPlanImportWeek;
+  let data;
+  try {
+    data = parseAiJson(document.getElementById("meal-plan-import-response").value);
+    if (!Array.isArray(data.byDay) && !Array.isArray(data.everyDay)) throw new Error("Missing meal plan");
+  } catch {
+    result.className = "meal-ai-result error";
+    result.textContent = "Couldn’t read this meal plan. Copy the prompt first, then paste the full reply with its JSON block.";
+    return;
+  }
+  button.disabled = true;
+  result.className = "meal-ai-result";
+  result.textContent = "Importing meal plan…";
+  try {
+    if (mealSaveTimer) await saveMeals();
+    if (mealConfigTimer) await saveMealConfig();
+    const counts = await importMealPlan(weekKey, data);
+    if (!counts.added && !counts.updated && !counts.recurring) {
+      result.textContent = "No changes. The reply didn’t fill an empty slot or add missing recipe details to a matching meal.";
+      return;
+    }
+    result.className = "meal-ai-result success";
+    result.textContent = `Added ${counts.added} meal${counts.added === 1 ? "" : "s"}, updated ${counts.updated} recipe${counts.updated === 1 ? "" : "s"}, and saved ${counts.recurring} every-day meal${counts.recurring === 1 ? "" : "s"}.`;
+    if (mealsWeek === weekKey) {
+      try {
+        await loadMeals(weekKey);
+        renderMeals();
+      } catch {
+        result.textContent += " Reopen Meals to refresh the plan.";
+      }
+    }
+  } catch (error) {
+    console.error("Could not import meal plan", error);
+    result.className = "meal-ai-result error";
+    result.textContent = "Couldn’t save the meal plan. Your reply is still here. Try again when connected.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function applyMealAi() {
   const result = document.getElementById("meal-ai-result");
   let data;
@@ -5334,6 +5637,24 @@ async function saveMealEditor() {
     instructions:document.getElementById("meal-entry-instructions").value.trim()
   };
   const edit = activeMealEdit;
+  if (edit.forecastWeek) {
+    const save = document.getElementById("meal-entry-save");
+    if (save.disabled) return;
+    save.disabled = true;
+    try {
+      const saved = await saveForecastChange(() => addForecastMeal(edit, normalizeMealEntry(values)), "Meal added.");
+      if (activeMealEdit !== edit) return;
+      if (saved) {
+        closeModal("meal-entry-modal");
+        activeMealEdit = null;
+      } else {
+        document.getElementById("meal-entry-hint").textContent = "Couldn’t save the meal. Check your connection and try again.";
+      }
+    } finally {
+      save.disabled = false;
+    }
+    return;
+  }
   closeModal("meal-entry-modal");
   activeMealEdit = null;
   if (edit.mode === "routine") {
@@ -5414,13 +5735,57 @@ function addMealSectionRow() {
   list.insertAdjacentHTML("beforeend", mealSectionRow());
   list.lastElementChild?.querySelector("input")?.focus();
 }
+function availableMealSectionKey(label, used, existingKey = "") {
+  let key = existingKey || label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
+  while (used.has(key)) key = `${key}-2`;
+  return key;
+}
+
+async function addRecurringMealSection(form) {
+  const input = form.elements.label;
+  const submit = form.querySelector('button[type="submit"]');
+  const status = form.querySelector('[role="status"]');
+  const label = input.value.trim();
+  if (!label || submit.disabled) return;
+  submit.disabled = true;
+  status.textContent = "";
+  try {
+    if (mealConfigTimer) await saveMealConfig();
+    const ref = mealSectionsRef();
+    const added = await db.runTransaction(async transaction => {
+      const snapshot = await transaction.get(ref);
+      const saved = snapshot.data() || {};
+      const sections = configuredMealSections(saved);
+      if (sections.some(section => String(section.label).trim().toLowerCase() === label.toLowerCase())) return null;
+      const used = new Set([...sections.map(section => section.key), ...Object.keys(saved.routines || {})]);
+      const key = availableMealSectionKey(label, used);
+      const updated = [...sections, {key, label, repeat:"daily"}];
+      transaction.set(ref, {sections:updated, updatedAt:new Date()}, {merge:true});
+      return {key, sections:updated};
+    });
+    if (!added) {
+      status.textContent = "A meal section with that name already exists.";
+      return;
+    }
+    mealSections = added.sections;
+    if (form.isConnected) {
+      renderMeals();
+      document.querySelector(`[data-routine-field="title"][data-key="${added.key}"]`)?.focus();
+    }
+  } catch (error) {
+    console.error("Could not add recurring meal", error);
+    status.textContent = "Couldn’t add the meal. Try again when connected.";
+  } finally {
+    submit.disabled = false;
+  }
+}
+
 async function saveMealSections() {
   const used = new Set();
   const sections = [...document.querySelectorAll("#meal-section-list [data-meal-section-row]")].map(row => {
     const label = row.querySelector("[data-meal-section-label]").value.trim();
     if (!label) return null;
-    let key = row.dataset.key || label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
-    while (used.has(key)) key = `${key}-2`;
+    const key = availableMealSectionKey(label, used, row.dataset.key);
     used.add(key);
     return {key, label, repeat:row.querySelector("[data-meal-section-repeat]").value === "week" ? "week" : "daily"};
   }).filter(Boolean);
@@ -5659,7 +6024,7 @@ function renderActivities() {
   }).join("");
   const pickedItem = activityById(activityPicked);
   const hint = pickedItem ? `<div class="activity-pick-hint">Tap a day to add <strong>${escapeHtml(pickedItem.name)}</strong><button class="btn btn-small" type="button" data-activity-unpick>Done</button></div>` : "";
-  root.innerHTML = `<div class="activities-layout"><div class="activity-lists">${lists}</div><section class="activity-calendar"><div class="card-head"><span class="activity-month-nav"><button class="mini-action" type="button" aria-label="Previous month" data-activity-month="-1">‹</button><strong>${escapeHtml(activityMonthLabel())}</strong><button class="mini-action" type="button" aria-label="Next month" data-activity-month="1">›</button><button class="btn btn-small" type="button" data-activity-month="0">Today</button></span><span class="card-head-meta"><button class="btn btn-small" type="button" data-activity-ai-open>✨ Suggest with AI</button></span></div>${hint}<div class="activity-weekdays">${days.map(day => `<span>${day}</span>`).join("")}</div><div class="activity-grid">${cells}</div></section></div>`;
+  root.innerHTML = `<div class="activities-layout"><div class="activity-lists">${lists}</div><section class="activity-calendar"><div class="card-head"><span class="activity-month-nav"><button class="mini-action" type="button" aria-label="Previous month" data-activity-month="-1">‹</button><span class="activity-month-label">${escapeHtml(activityMonthLabel())}</span><button class="mini-action" type="button" aria-label="Next month" data-activity-month="1">›</button><button class="btn btn-small" type="button" data-activity-month="0">Today</button></span><span class="card-head-meta"><button class="btn btn-small" type="button" data-activity-ai-open>✨ Suggest with AI</button></span></div>${hint}<div class="activity-weekdays">${days.map(day => `<span>${day}</span>`).join("")}</div><div class="activity-grid">${cells}</div></section></div>`;
 }
 async function openActivities() {
   await loadActivities();
@@ -5690,12 +6055,16 @@ async function removeActivityEvent(id) {
 async function moveActivityEvent(id, key) {
   const found = findActivityEvent(id);
   if (!found || found.event.date === key) return;
-  const newYear = Number(key.slice(0, 4));
-  await loadActivityYear(newYear);
-  activityEvents[found.year] = activityEvents[found.year].filter(item => item.id !== id);
-  activityEvents[newYear] = [...activityEvents[newYear], {...found.event, date:key}];
-  renderActivities();
-  await Promise.all([...new Set([found.year, newYear])].map(saveActivityYear));
+  try {
+    const movedYears = await persistActivityMove(id, found.event.date, key);
+    Object.assign(activityEvents, movedYears);
+    renderActivities();
+  } catch (error) {
+    console.error("Activity move failed", error);
+    await loadActivities();
+    renderActivities();
+    alert("The activity could not be moved. Try again after refreshing.");
+  }
 }
 async function addActivityItem(category) {
   const input = document.querySelector(`[data-activity-new="${category}"]`);
@@ -5790,11 +6159,409 @@ async function addActivityAiSelection() {
   document.getElementById("activity-ai-add").hidden = true;
 }
 
+let forecastLoad = 0;
+let forecastBusy = false;
+let forecastItems = [];
+let forecastPointer = null;
+let forecastPicked = null;
+let forecastDrop = null;
+let forecastSuppressClick = false;
+const FORECAST_COLUMN_KEYS = ["meals", "activities", "tasks"];
+let forecastVisibleColumns = new Set(FORECAST_COLUMN_KEYS);
+let forecastColumnPreferenceKey = null;
+
+function loadForecastColumns() {
+  const key = `daily.weekColumns.${currentUser?.uid || "default"}`;
+  if (key === forecastColumnPreferenceKey) return;
+  forecastColumnPreferenceKey = key;
+  forecastVisibleColumns = new Set(FORECAST_COLUMN_KEYS);
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(saved)) {
+      forecastVisibleColumns = new Set(FORECAST_COLUMN_KEYS.filter(column => saved.includes(column)));
+    }
+  } catch {
+    // The picker still works when browser storage is unavailable.
+  }
+}
+
+function applyForecastColumns() {
+  const root = document.getElementById("weekly-forecast");
+  const count = forecastVisibleColumns.size;
+  root.style.setProperty("--forecast-columns", count
+    ? `minmax(126px, .8fr) repeat(${count}, minmax(0, 1fr))`
+    : "minmax(0, 1fr)");
+  root.querySelectorAll("[data-forecast-column]").forEach(element => {
+    element.hidden = !forecastVisibleColumns.has(element.dataset.forecastColumn);
+  });
+  root.querySelectorAll(".forecast-column-options input").forEach(input => {
+    input.checked = forecastVisibleColumns.has(input.value);
+  });
+}
+
+function localWeekStart(weekKey) {
+  const date = dateFromWeekKey(weekKey);
+  return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+function forecastRef(weekKey) {
+  return householdCollection("calendar").doc(`forecast-${weekKey}`);
+}
+
+function forecastMessage(message, error = false, instruction = false) {
+  const status = document.getElementById("forecast-status");
+  status.textContent = message;
+  status.toggleAttribute("data-error", error);
+  status.toggleAttribute("data-instruction", instruction);
+}
+
+async function loadForecast(message = "") {
+  clearForecastMove();
+  const token = ++forecastLoad;
+  const household = householdId;
+  const weekKey = selectedWeek;
+  const start = localWeekStart(weekKey);
+  const dates = days.map((_, index) => addDays(start, index));
+  const years = [...new Set(dates.map(date => date.getFullYear()))];
+  const host = document.getElementById("forecast-content");
+  document.getElementById("forecast-week-label").textContent = weekDateRange(weekKey);
+  host.replaceChildren();
+  host.setAttribute("aria-busy", "true");
+  forecastMessage("Loading forecast…");
+  try {
+    const [planDoc, mealDoc, mealConfigDoc, activityDoc, activityYears, taskDoc] = await Promise.all([
+      forecastRef(weekKey).get(),
+      mealsRef(weekKey).get(),
+      mealSectionsRef().get(),
+      activityConfigRef().get(),
+      Promise.all(years.map(year => activityYearRef(year).get())),
+      taskCollectionRef().get()
+    ]);
+    if (token !== forecastLoad || household !== householdId) return;
+    renderForecast({
+      dates, weekKey,
+      plan:planDoc.data() || {},
+      meals:mealDoc.data()?.days || {},
+      mealSettings:mealConfigDoc.data() || {},
+      activities:(activityDoc.data()?.items || []),
+      events:activityYears.flatMap(doc => doc.data()?.events || []),
+      tasks:taskDoc.docs.map(doc => ({...doc.data(), id:doc.id}))
+    });
+    forecastMessage(message);
+  } catch (error) {
+    if (token !== forecastLoad || household !== householdId) return;
+    console.error("Weekly forecast load failed", error);
+    forecastMessage("Couldn’t load the forecast. Choose a week to try again.", true);
+  } finally {
+    if (token === forecastLoad) host.removeAttribute("aria-busy");
+  }
+}
+
+function renderForecast({dates, weekKey, plan, meals, mealSettings, activities, events, tasks}) {
+  forecastItems = [];
+  const dateKeys = dates.map(dateKey);
+  const byDaySections = configuredMealSections(mealSettings).filter(section => section.repeat === "week");
+  const dinner = byDaySections.find(section => section.key === "dinner") ||
+    byDaySections.find(section => /dinner|supper/i.test(section.label));
+  const taskItems = tasks.filter(task => !task.completed).map(task => ({
+    type:"task", id:task.id, title:task.title || task.project || "Task",
+    date:taskHasDate(task.endDate) ? parseShortDate(task.endDate) : "",
+    hours:Number(task.hours) || 0,
+    detail:[task.project && task.project !== task.title ? task.project : "", ...taskAssignees(task.who).map(memberLabel)].filter(Boolean).join(" · ")
+  }));
+  const itemHtml = item => {
+    const index = forecastItems.push({...item, weekKey}) - 1;
+    const detail = [item.detail, item.hours ? `${item.hours} h` : ""].filter(Boolean).join(" · ");
+    return `<li><button class="forecast-item-button" type="button" data-forecast-item="${index}" aria-label="Move ${escapeAttr(item.title)}" aria-pressed="false">
+      ${escapeHtml(item.title)}${detail ? `<small>${escapeHtml(detail)}</small>` : ""}
+    </button></li>`;
+  };
+  const groupHtml = (key, title, items, action = "") => items.length || action
+    ? `<section class="forecast-group" data-forecast-column="${key}"><h4>${title}</h4>${items.length ? `<ul>${items.map(itemHtml).join("")}</ul>` : ""}${action}</section>`
+    : `<div data-forecast-column="${key}"></div>`;
+  const dayRows = dates.map((date, index) => {
+    const key = dateKeys[index];
+    const mealItems = byDaySections.flatMap(section =>
+      rawMealEntries(meals[index]?.[section.key]).flatMap((raw, position) => {
+        if (!raw) return [];
+        const entry = normalizeMealEntry(raw);
+        if (!entry.title && !entry.ingredients && !entry.instructions && entry.kind === "home" && entry.cost === null) return [];
+        return [{type:"meal", id:raw.id, raw, position, section:section.key, date:key, dayIndex:index,
+          title:entry.title || entry.place || (entry.kind === "skip" ? "No meal" : MEAL_KINDS.find(kind => kind.key === entry.kind)?.label) || section.label,
+          detail:section.key === "dinner" ? "" : section.label}];
+      })
+    );
+    const activityItemsForDay = events.filter(event => event.date === key).flatMap(event => {
+      const activity = activities.find(item => item.id === event.itemId);
+      return activity ? [{type:"activity", id:event.id, date:key, title:activity.name}] : [];
+    });
+    const tasksForDay = taskItems.filter(task => task.date === key);
+    const hours = tasksForDay.reduce((sum, task) => sum + task.hours, 0);
+    const dateLabel = date.toLocaleDateString(undefined, {weekday:"short", month:"short", day:"numeric"});
+    const note = plan.notes?.[key] || "";
+    const addDinner = dinner && !mealItems.some(item => item.section === dinner.key)
+      ? `<button class="forecast-add-dinner" type="button" data-forecast-dinner="${index}" data-meal-section="${escapeAttr(dinner.key)}" aria-label="Add ${escapeAttr(dinner.label.toLowerCase())} for ${escapeAttr(dateLabel)}">+ Add ${escapeHtml(dinner.label.toLowerCase())}</button>`
+      : "";
+    return `<article class="forecast-day" data-forecast-day="${key}" tabindex="-1" ${key === dateKey(new Date()) ? 'aria-current="date"' : ""}>
+      <header>
+        <h3><button class="forecast-day-target" type="button" data-forecast-place="${key}" disabled>${escapeHtml(dateLabel)}</button></h3>
+        ${hours ? `<span class="forecast-day-meta" data-forecast-column="tasks">${hours} h project work</span>` : ""}
+        <details><summary>${escapeHtml(note || "Add note")}</summary>
+          <form data-forecast-note="${key}">
+            <input name="note" type="text" maxlength="160" value="${escapeAttr(note)}" placeholder="Availability note" aria-label="Availability note for ${escapeAttr(dateLabel)}">
+            <button class="btn btn-small" type="submit" hidden>Save note</button>
+          </form>
+        </details>
+      </header>
+      ${groupHtml("meals", "Meals", mealItems, addDinner)}${groupHtml("activities", "Activities", activityItemsForDay)}
+      ${groupHtml("tasks", "Tasks", tasksForDay)}
+    </article>`;
+  });
+  const backlog = taskItems.filter(task => !task.date);
+  const host = document.getElementById("forecast-content");
+  host.innerHTML = `<div class="forecast-columns" aria-hidden="true"><span>Day</span><span data-forecast-column="meals">Meals</span><span data-forecast-column="activities">Activities</span><span data-forecast-column="tasks">Tasks</span></div>
+    ${dayRows.join("")}
+    <section class="forecast-backlog" data-forecast-day="flexible" data-forecast-column="tasks" tabindex="-1" ${backlog.length ? "" : "data-forecast-empty"}>
+      ${backlog.length ? `<details><summary>Unscheduled tasks (${backlog.length})</summary>
+        <ul>${backlog.map(itemHtml).join("")}</ul></details>` : '<span class="forecast-day-meta">Unscheduled tasks</span>'}
+      <button class="forecast-day-target" type="button" data-forecast-place="flexible" hidden disabled>Set as unscheduled</button>
+    </section>`;
+  applyForecastColumns();
+  host.querySelectorAll("[data-forecast-note]").forEach(form => {
+    const input = form.elements.note;
+    const save = form.querySelector("button");
+    input.addEventListener("input", () => { save.hidden = input.value.trim() === input.defaultValue; });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (value === input.defaultValue) return;
+      const day = form.dataset.forecastNote;
+      saveForecastChange(() => editForecastPlan(weekKey, plan => {
+        const notes = {...plan.notes};
+        if (value) notes[day] = value;
+        else delete notes[day];
+        return {notes};
+      }), "Availability saved.");
+    });
+  });
+}
+
+function editForecastPlan(weekKey, edit) {
+  const ref = forecastRef(weekKey);
+  return db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    const plan = snapshot.data() || {};
+    transaction.set(ref, {...plan, ...edit(plan)});
+  });
+}
+
+async function openForecastDinner(day, key) {
+  if (forecastBusy || weekViewBusy) return;
+  const weekKey = selectedWeek;
+  const screen = currentScreen;
+  clearForecastMove();
+  forecastMessage("");
+  weekViewBusy = true;
+  try {
+    await loadMeals(weekKey);
+    if (screen !== currentScreen) return;
+    if (!weekSections().some(section => section.key === key)) {
+      await loadForecast("The meal sections changed. Choose a meal again.");
+      return;
+    }
+    openMealEditor({mode:"entry", day, key, index:null, forecastWeek:weekKey});
+  } catch (error) {
+    console.error("Could not open the meal editor from Week", error);
+    if (screen === currentScreen) forecastMessage("Couldn’t open the meal editor. Try again.", true);
+  } finally {
+    weekViewBusy = false;
+  }
+}
+
+function addForecastMeal(edit, entry) {
+  const ref = mealsRef(edit.forecastWeek);
+  return db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    const saved = snapshot.data() || {};
+    const day = saved.days?.[edit.day] || {};
+    const entries = rawMealEntries(day[edit.key]);
+    const mealDays = {...saved.days, [edit.day]:{...day, [edit.key]:[...entries, entry]}};
+    transaction.set(ref, {...saved, days:mealDays, week:edit.forecastWeek, updatedAt:new Date()});
+  });
+}
+
+function moveForecastMeal(item, destination) {
+  const ref = mealsRef(item.weekKey);
+  const sourceIndex = item.dayIndex;
+  const destinationIndex = (new Date(`${destination}T12:00:00`).getDay() + 6) % 7;
+  return db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    const saved = snapshot.data() || {};
+    const mealDays = {...saved.days};
+    const source = [...rawMealEntries(mealDays[sourceIndex]?.[item.section])];
+    const index = item.id ? source.findIndex(entry => entry?.id === item.id) : item.position;
+    const meal = source[index];
+    if (!meal || (!item.id && JSON.stringify(meal) !== JSON.stringify(item.raw))) {
+      throw new Error("That meal changed. Try moving it again after the forecast refreshes.");
+    }
+    source.splice(index, 1);
+    const target = rawMealEntries(mealDays[destinationIndex]?.[item.section]);
+    mealDays[sourceIndex] = {...mealDays[sourceIndex], [item.section]:source};
+    mealDays[destinationIndex] = {...mealDays[destinationIndex], [item.section]:[...target, meal]};
+    transaction.set(ref, {...saved, days:mealDays, updatedAt:new Date()});
+  });
+}
+
+function persistActivityMove(id, sourceDate, destination) {
+  const sourceYear = Number(sourceDate.slice(0, 4));
+  const targetYear = Number(destination.slice(0, 4));
+  const sourceRef = activityYearRef(sourceYear);
+  const targetRef = activityYearRef(targetYear);
+  return db.runTransaction(async transaction => {
+    const sourceDoc = await transaction.get(sourceRef);
+    const source = sourceDoc.data()?.events || [];
+    const activity = source.find(event => event.id === id && event.date === sourceDate);
+    if (!activity) throw new Error("That activity was already moved or removed.");
+    const targetDoc = sourceYear === targetYear ? sourceDoc : await transaction.get(targetRef);
+    const moved = {...activity, date:destination};
+    const updatedAt = new Date();
+    if (sourceYear === targetYear) {
+      const events = source.map(event => event.id === id ? moved : event);
+      transaction.set(sourceRef, {events, updatedAt}, {merge:true});
+      return {[sourceYear]:events};
+    }
+    const remaining = source.filter(event => event.id !== id);
+    const target = [...(targetDoc.data()?.events || []), moved];
+    transaction.set(sourceRef, {events:remaining, updatedAt}, {merge:true});
+    transaction.set(targetRef, {events:target, updatedAt}, {merge:true});
+    return {[sourceYear]:remaining, [targetYear]:target};
+  });
+}
+
+async function moveForecastItem(item, destination) {
+  if (item.type === "meal") return moveForecastMeal(item, destination);
+  if (item.type === "activity") return persistActivityMove(item.id, item.date, destination);
+  const date = destination === "flexible" ? "" : destination;
+  const ref = taskCollectionRef().doc(item.id);
+  const patch = familyTaskDatePatch(date);
+  await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    const task = snapshot.data();
+    if (!task || task.completed || (taskHasDate(task.endDate) ? parseShortDate(task.endDate) : "") !== item.date) {
+      throw new Error("That task was already moved, completed, or removed.");
+    }
+    transaction.update(ref, patch);
+  });
+  familyTasksCache = familyTasksCache.map(task => task.id === item.id ? {...task, ...patch} : task);
+  kids.forEach(renderTaskList);
+}
+
+function isForecastDestination(item, day) {
+  return Boolean(day && day !== item.date && (day !== "flexible" || (item.type === "task" && item.date)));
+}
+
+function markForecastDrop(row) {
+  if (forecastDrop === row) return;
+  forecastDrop?.removeAttribute("data-forecast-over");
+  forecastDrop = row;
+  forecastDrop?.setAttribute("data-forecast-over", "");
+}
+
+function clearForecastMove() {
+  if (forecastPointer) {
+    if (forecastPointer.frame) cancelAnimationFrame(forecastPointer.frame);
+    forecastPointer.preview?.remove();
+    forecastPointer.button.removeAttribute("data-forecast-dragging");
+    forecastPointer = null;
+  }
+  if (forecastPicked) {
+    forecastPicked.button.setAttribute("aria-pressed", "false");
+    document.querySelectorAll("#forecast-content [data-forecast-place]").forEach(button => {
+      button.disabled = true;
+      if (button.dataset.forecastPlace === "flexible") button.hidden = true;
+    });
+    forecastPicked = null;
+  }
+  markForecastDrop(null);
+  document.getElementById("weekly-forecast").removeAttribute("data-forecast-task");
+}
+
+function trackForecastPointer() {
+  const drag = forecastPointer;
+  if (!drag?.preview) return;
+  const edge = 56;
+  const bottom = innerWidth <= 899 ? document.querySelector(".app-switch").getBoundingClientRect().top : innerHeight;
+  if (drag.y < edge) window.scrollBy(0, -12);
+  else if (drag.y > bottom - edge) window.scrollBy(0, 12);
+  const row = document.elementFromPoint(drag.x, drag.y)?.closest("#forecast-content [data-forecast-day]");
+  markForecastDrop(isForecastDestination(drag.item, row?.dataset.forecastDay) ? row : null);
+  drag.frame = requestAnimationFrame(trackForecastPointer);
+}
+
+async function placeForecastItem(item, day, focus = false) {
+  if (forecastBusy || !isForecastDestination(item, day)) return;
+  await saveForecastChange(() => moveForecastItem(item, day), "Plan updated.");
+  if (focus && currentScreen?.modalId === "week-modal") {
+    const row = document.querySelector(`#forecast-content [data-forecast-day="${day}"]`);
+    row?.focus({preventScroll:true});
+  }
+}
+
+async function saveForecastChange(change, message) {
+  if (forecastBusy) return;
+  const household = householdId;
+  const host = document.getElementById("forecast-content");
+  const notes = [...host.querySelectorAll("[data-forecast-note]")].flatMap(form => {
+    const input = form.elements.note;
+    return input.value.trim() !== input.defaultValue ? [[form.dataset.forecastNote, input.value]] : [];
+  });
+  forecastBusy = true;
+  const controls = [...host.querySelectorAll("button, input, select")];
+  controls.forEach(control => { control.disabled = true; });
+  forecastMessage("Saving…");
+  try {
+    await change();
+    if (household === householdId && currentScreen?.modalId === "week-modal") {
+      await loadForecast(message);
+    }
+    return true;
+  } catch (error) {
+    console.error("Weekly forecast save failed", error);
+    if (household === householdId && currentScreen?.modalId === "week-modal") {
+      await loadForecast();
+      forecastMessage(error.code ? "Couldn’t save the change. Try again." : error.message, true);
+    }
+  } finally {
+    if (household === householdId && currentScreen?.modalId === "week-modal") {
+      notes.forEach(([date, value]) => {
+        const form = host.querySelector(`[data-forecast-note="${date}"]`);
+        if (!form) return;
+        form.elements.note.value = value;
+        const changed = value.trim() !== form.elements.note.defaultValue;
+        form.querySelector("button").hidden = !changed;
+        if (changed) form.closest("details").open = true;
+      });
+    }
+    controls.forEach(control => { control.disabled = false; });
+    forecastBusy = false;
+  }
+}
+
 async function openCalendar() {
   await Promise.all([loadCalendarData(), loadFamilyTasks()]);
   renderCalendar();
-  openMainScreen("calendar-modal", "Calendar");
+  openMainScreen("calendar-modal", "Planner");
   requestAnimationFrame(scrollCalendarToToday);
+}
+
+async function openWeek() {
+  if (weekViewBusy) return;
+  if (mealSaveTimer) await saveMeals();
+  if (mealConfigTimer) await saveMealConfig();
+  openMainScreen("week-modal", "Week");
+  loadForecastColumns();
+  applyForecastColumns();
+  await loadForecast();
 }
 
 function renderCalendarColumnEditor() {
@@ -6155,6 +6922,10 @@ async function addFamilyTaskNote(id) {
   renderFamilyTaskList();
 }
 
+function familyTaskDatePatch(date) {
+  return {endDate:date, status:taskStatusForDate(date), updatedAt:new Date()};
+}
+
 async function updateFamilyTaskField(id, field, value) {
   const allowed = new Set(["project", "title", "who", "endDate", "status", "hours", "cost"]);
   if (!allowed.has(field)) return;
@@ -6162,8 +6933,7 @@ async function updateFamilyTaskField(id, field, value) {
   if (field === "status" && !FAMILY_TASK_STATUSES.includes(value)) normalized = "parked";
   if (field === "endDate") normalized = /^parked$/i.test(String(value).trim()) ? "" : parseShortDate(value);
   if (field === "hours" || field === "cost") normalized = Math.max(0, Math.round(Number(value) || 0));
-  const patch = {[field]:normalized, updatedAt:new Date()};
-  if (field === "endDate") patch.status = taskStatusForDate(normalized);
+  const patch = field === "endDate" ? familyTaskDatePatch(normalized) : {[field]:normalized, updatedAt:new Date()};
   await taskCollectionRef().doc(id).set(patch, {merge:true});
   familyTasksCache = familyTasksCache.map(item => item.id === id ? {...item, ...patch} : item);
   if (field === "who") renderTaskFilters();
@@ -6200,7 +6970,7 @@ function openModal(id) {
 
 function closeModal(id) {
   if (currentScreen?.modalId === id) {
-    showTrackerScreen();
+    openRoutine();
     return;
   }
   document.getElementById(id).style.display = "none";
@@ -6221,7 +6991,7 @@ function openMainScreen(modalId, title, backLabel = "Routine") {
   document.getElementById("screen-content").replaceChildren(content);
   moveCurrentScreenControlsToRail();
     document.body.classList.add("subpage-active");
-    setActiveAppView(modalId === "tasks-modal" ? "tasks" : modalId === "calendar-modal" ? "calendar" : modalId === "meals-modal" ? "meals" : modalId === "activities-modal" ? "activities" : modalId === "summary-modal" ? "summary" : modalId === "category-modal" ? "configuration" : "tracker");
+    setActiveAppView(modalId === "tasks-modal" ? "tasks" : modalId === "calendar-modal" ? "calendar" : modalId === "week-modal" ? "week" : modalId === "meals-modal" ? "meals" : modalId === "activities-modal" ? "activities" : modalId === "summary-modal" ? "summary" : modalId === "category-modal" ? "configuration" : "tracker");
     document.body.classList.remove("mobile-options-open");
     document.body.classList.remove("tracker-options-open");
     document.getElementById("tracker-options-toggle")?.setAttribute("aria-expanded", "false");
@@ -6272,10 +7042,12 @@ function restoreCurrentScreenControls() {
 }
 
 function showTrackerScreen(restore = true) {
-    if (restore) restoreScreenModal();
+    if (restore) {
+      restoreScreenModal();
+      setActiveAppView("tracker");
+    }
     document.body.classList.remove("subpage-active");
     document.body.classList.remove("category-note-page");
-    setActiveAppView("tracker");
     document.body.classList.remove("mobile-options-open");
     document.body.classList.remove("tracker-options-open");
     document.getElementById("tracker-options-toggle")?.setAttribute("aria-expanded", "false");
@@ -6286,8 +7058,18 @@ function showTrackerScreen(restore = true) {
   document.getElementById("kid-tabs").style.display = "";
   document.getElementById("subpage-rail")?.replaceChildren();
 }
+const lastViewInArea = {personal:"app-switch-tracker", planning:"app-switch-week"};
+
 function setActiveAppView(view) {
+  if (document.body.dataset.activeView === "week" && view !== "week") clearForecastMove();
   document.body.dataset.activeView = view;
+  const activeButton = document.querySelector(`[data-app-view="${view}"]`);
+  const area = activeButton?.closest("[data-nav-group]")?.dataset.navGroup || "personal";
+  document.body.dataset.activeArea = area;
+  if (activeButton) lastViewInArea[area] = activeButton.id;
+  document.querySelectorAll("[data-app-area]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.appArea === area));
+  });
   document.querySelectorAll("[data-app-view]").forEach(button => {
     const active = button.dataset.appView === view;
     button.classList.toggle("active", active);
@@ -6412,29 +7194,50 @@ function closeActionsMenu() {
   document.getElementById("tracker-settings-folder-items")?.classList.remove("open");
 }
 
-async function startHouseholdApp() {
-  showOnly("app-shell");
+async function startHouseholdApp(token = authLoadToken) {
   householdData = (await householdRef().get()).data() || {};
   await loadHouseholdMembers();
   await loadCategories();
   buildShell();
   await populateWeekDropdown();
-  await loadData(currentWeek);
+  await loadData(selectedWeek);
+  if (token === authLoadToken) {
+    showTrackerScreen();
+    showOnly("app-shell");
+  }
 }
 
 async function handleSignedInUser(user) {
   const token = ++authLoadToken;
   currentUser = user;
+  const retry = document.getElementById("auth-retry");
+  retry.hidden = true;
   setAuthMessage("Signed in. Loading household...");
-  const hasHousehold = await loadUserHousehold();
-  if (token !== authLoadToken) return;
-  if (hasHousehold) {
-    await startHouseholdApp();
-  } else {
-    await refreshLegacyImportOption();
-    setHouseholdMessage("Create a household to continue.");
-    showOnly("household-screen");
+  try {
+    const hasHousehold = await loadUserHousehold();
+    if (token !== authLoadToken) return;
+    if (hasHousehold) {
+      await startHouseholdApp(token);
+    } else {
+      await refreshLegacyImportOption();
+      if (token !== authLoadToken) return;
+      setHouseholdMessage("Create a household to continue.");
+      showOnly("household-screen");
+    }
+  } catch (error) {
+    if (token !== authLoadToken) return;
+    console.error("Account load failed", error);
+    retry.hidden = !isFirebaseConnectionError(error);
+    setAuthMessage(retry.hidden
+      ? friendlyFirebaseError(error, "Could not load account.")
+      : "You’re signed in, but Daily couldn’t reach Firebase to load your household.");
+    showOnly("auth-screen");
   }
+}
+
+function retryAccountLoad() {
+  const retry = document.getElementById("auth-retry");
+  if (!retry.hidden && auth.currentUser) return handleSignedInUser(auth.currentUser);
 }
 
 async function signInOrCreate(createAccount = false) {
@@ -6447,11 +7250,12 @@ async function signInOrCreate(createAccount = false) {
   }
   setAuthMessage(createAccount ? "Creating account..." : "Signing in...");
   try {
+    const previousUid = auth.currentUser?.uid;
     await auth.setPersistence(staySignedIn ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
     const credential = createAccount
       ? await auth.createUserWithEmailAndPassword(email, password)
       : await auth.signInWithEmailAndPassword(email, password);
-    await handleSignedInUser(credential.user);
+    if (credential.user.uid === previousUid) await handleSignedInUser(credential.user);
   } catch (error) {
     setAuthMessage(friendlyFirebaseError(error, "Sign in failed."));
   }
@@ -6796,9 +7600,9 @@ document.getElementById("tracker-config-link")?.addEventListener("click", async 
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
   openCategoryEditor();
 });
-document.getElementById("tracker-open")?.addEventListener("click", () => {
+document.getElementById("tracker-open")?.addEventListener("click", async () => {
   closeActionsMenu();
-  showTrackerScreen();
+  await openRoutine();
 });
 document.getElementById("summary-open")?.addEventListener("click", async () => {
   closeActionsMenu();
@@ -6811,7 +7615,13 @@ document.getElementById("tracker-summary-link")?.addEventListener("click", async
 });
 document.getElementById("app-switch-tracker").addEventListener("click", async () => {
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail({refresh:true});
-  showTrackerScreen();
+  await openRoutine();
+});
+document.querySelectorAll("[data-app-area]").forEach(button => {
+  button.addEventListener("click", () => {
+    const area = button.dataset.appArea;
+    if (document.body.dataset.activeArea !== area) document.getElementById(lastViewInArea[area])?.click();
+  });
 });
 document.getElementById("app-switch-tasks").addEventListener("click", async () => {
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
@@ -6901,6 +7711,12 @@ document.getElementById("app-switch-meals").addEventListener("click", async () =
   await openMeals();
 });
 document.getElementById("meals-edit-sections").addEventListener("click", openMealSections);
+document.getElementById("meals-grid").addEventListener("submit", event => {
+  const form = event.target.closest("[data-add-routine-section]");
+  if (!form) return;
+  event.preventDefault();
+  addRecurringMealSection(form);
+});
 document.body.addEventListener("change", event => {
   const daySelect = event.target.closest(".task-inline-day");
   if (daySelect) daySelect.className = `task-inline-day day-${Number(daySelect.value)}`;
@@ -6911,6 +7727,13 @@ document.body.addEventListener("click", event => {
 });
 document.getElementById("meals-settings-open").addEventListener("click", openMealSettings);
 document.body.addEventListener("click", event => { if (event.target.closest("[data-meal-ai-open]")) openMealAi(); });
+document.body.addEventListener("click", event => { if (event.target.closest("[data-meal-plan-import]")) openMealPlanImport(); });
+document.getElementById("meal-plan-import-copy").addEventListener("click", async () => {
+  await copyText(mealPlanImportPrompt());
+  document.getElementById("meal-plan-import-copy-status").textContent = "Prompt copied";
+});
+document.getElementById("meal-plan-import-apply").addEventListener("click", applyMealPlanImport);
+document.getElementById("meal-plan-import-close").addEventListener("click", () => closeModal("meal-plan-import-modal"));
 document.getElementById("meal-ai-copy").addEventListener("click", copyMealAiRequest);
 document.getElementById("meal-ai-apply").addEventListener("click", applyMealAi);
 document.getElementById("meal-ai-close").addEventListener("click", () => closeModal("meal-ai-modal"));
@@ -6989,26 +7812,10 @@ document.body.addEventListener("click", async event => {
     renderMeals();
     return saveMeals();
   }
-  if (event.target.closest("[data-spend-add]")) {
-    const amount = numberOrNull(document.getElementById("spend-new-amount").value);
-    if (amount === null || amount <= 0) return document.getElementById("spend-new-amount").focus();
-    const day = document.getElementById("spend-new-day").value;
-    mealSpending = [...mealSpending, {id:makeId("spend"), day:day === "" ? null : Number(day), category:document.getElementById("spend-new-category").value, place:document.getElementById("spend-new-place").value.trim(), amount, createdAt:new Date().toISOString()}];
-    renderMeals();
-    return saveMeals();
-  }
-  const spendRemove = event.target.closest("[data-spend-remove]");
-  if (spendRemove) {
-    if (!confirm("Remove this spending entry?")) return;
-    mealSpending = mealSpending.filter(item => item.id !== spendRemove.dataset.spendRemove);
-    renderMeals();
-    return saveMeals();
-  }
 });
 document.body.addEventListener("keydown", event => {
   if (event.key !== "Enter") return;
   if (event.target.closest("#household-new-name")) document.querySelector("[data-household-add]")?.click();
-  if (event.target.closest("#spend-new-amount, #spend-new-place")) document.querySelector("[data-spend-add]")?.click();
 });
 document.getElementById("meal-section-list").addEventListener("click", event => {
   const remove = event.target.closest("[data-meal-section-remove]");
@@ -7040,6 +7847,10 @@ document.getElementById("app-switch-calendar").addEventListener("click", async (
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
   await openCalendar();
 });
+document.getElementById("app-switch-week").addEventListener("click", async () => {
+  if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
+  await openWeek();
+});
 document.addEventListener("toggle", event => {
   const control = event.target.closest?.(".family-task-owner-control");
   if (!control?.open) return;
@@ -7056,6 +7867,119 @@ document.addEventListener("toggle", event => {
 document.getElementById("calendar-column-add").addEventListener("click", addCalendarColumnRow);
 document.getElementById("calendar-color-add").addEventListener("click", addCalendarColorRow);
 document.getElementById("calendar-column-save").addEventListener("click", saveCalendarColumns);
+document.getElementById("weekly-forecast").addEventListener("click", event => {
+  const dinner = event.target.closest("[data-forecast-dinner]");
+  if (dinner) {
+    openForecastDinner(Number(dinner.dataset.forecastDinner), dinner.dataset.mealSection);
+    return;
+  }
+  const button = event.target.closest("[data-forecast-week]");
+  if (!button || forecastBusy) return;
+  const offset = Number(button.dataset.forecastWeek);
+  const weekKey = offset ? getYearWeek(addDays(localWeekStart(selectedWeek), offset * 7)) : getYearWeek();
+  selectSharedWeek(weekKey);
+});
+document.querySelector(".forecast-column-options").addEventListener("change", event => {
+  const input = event.target;
+  if (!FORECAST_COLUMN_KEYS.includes(input.value)) return;
+  if (forecastPointer || forecastPicked) {
+    clearForecastMove();
+    forecastMessage("");
+  }
+  if (input.checked) forecastVisibleColumns.add(input.value);
+  else forecastVisibleColumns.delete(input.value);
+  applyForecastColumns();
+  try {
+    localStorage.setItem(forecastColumnPreferenceKey, JSON.stringify([...forecastVisibleColumns]));
+  } catch {
+    // Keep the current choice for this tab.
+  }
+});
+const forecastContent = document.getElementById("forecast-content");
+forecastContent.addEventListener("pointerdown", event => {
+  const button = event.target.closest("[data-forecast-item]");
+  if (!button || event.button !== 0 || forecastBusy || forecastPointer) return;
+  const item = forecastItems[Number(button.dataset.forecastItem)];
+  forecastSuppressClick = false;
+  forecastPointer = {id:event.pointerId, button, item, startX:event.clientX, startY:event.clientY};
+  button.setPointerCapture(event.pointerId);
+});
+forecastContent.addEventListener("pointermove", event => {
+  const drag = forecastPointer;
+  if (!drag || event.pointerId !== drag.id) return;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  if (!drag.preview) {
+    if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 6) return;
+    forecastSuppressClick = true;
+    drag.preview = document.createElement("div");
+    drag.preview.className = "forecast-drag-preview";
+    drag.preview.textContent = drag.item.title;
+    drag.preview.setAttribute("aria-hidden", "true");
+    document.body.appendChild(drag.preview);
+    drag.button.setAttribute("data-forecast-dragging", "");
+    document.getElementById("weekly-forecast").toggleAttribute("data-forecast-task", drag.item.type === "task");
+    trackForecastPointer();
+  }
+  drag.preview.style.transform = `translate(${drag.x + 12}px, ${drag.y + 12}px)`;
+});
+forecastContent.addEventListener("pointerup", event => {
+  const drag = forecastPointer;
+  if (!drag || event.pointerId !== drag.id) return;
+  if (!drag.preview) {
+    forecastPointer = null;
+    return;
+  }
+  const row = document.elementFromPoint(event.clientX, event.clientY)?.closest("#forecast-content [data-forecast-day]");
+  clearForecastMove();
+  forecastMessage("");
+  placeForecastItem(drag.item, row?.dataset.forecastDay);
+});
+["pointercancel", "lostpointercapture"].forEach(type => {
+  forecastContent.addEventListener(type, event => {
+    if (event.pointerId !== forecastPointer?.id) return;
+    clearForecastMove();
+    forecastMessage("");
+  });
+});
+forecastContent.addEventListener("click", event => {
+  if (forecastBusy) return;
+  const place = event.target.closest("[data-forecast-place]");
+  if (place && forecastPicked) {
+    const {item} = forecastPicked;
+    clearForecastMove();
+    placeForecastItem(item, place.dataset.forecastPlace, event.detail === 0);
+    return;
+  }
+  const button = event.target.closest("[data-forecast-item]");
+  if (!button || (forecastSuppressClick && event.detail !== 0)) return;
+  const previous = forecastPicked?.button;
+  clearForecastMove();
+  if (previous === button) {
+    forecastMessage("");
+    return;
+  }
+  const item = forecastItems[Number(button.dataset.forecastItem)];
+  forecastPicked = {button, item};
+  button.setAttribute("aria-pressed", "true");
+  document.getElementById("weekly-forecast").toggleAttribute("data-forecast-task", item.type === "task");
+  const targets = [...forecastContent.querySelectorAll("[data-forecast-place]")].filter(button =>
+    isForecastDestination(item, button.dataset.forecastPlace)
+  );
+  targets.forEach(button => {
+    button.disabled = false;
+    button.hidden = false;
+  });
+  forecastMessage(`Choose a day for ${item.title}.`, false, true);
+  if (event.detail === 0) targets[0]?.focus();
+});
+forecastContent.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || (!forecastPicked && !forecastPointer)) return;
+  const button = forecastPicked?.button || forecastPointer?.button;
+  clearForecastMove();
+  forecastMessage("");
+  button?.focus();
+});
 
 function toggleMenuSection(id, closeIds = []) {
   const section = document.getElementById(id);
@@ -7085,7 +8009,7 @@ document.getElementById("screen-back").addEventListener("click", async () => {
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) {
     await saveCategoryDetail({refresh:true});
   }
-  showTrackerScreen();
+  await openRoutine();
 });
 document.getElementById("subpage-options-toggle").addEventListener("click", () => {
   document.body.classList.toggle("mobile-options-open");
@@ -7095,6 +8019,8 @@ document.getElementById("tracker-options-toggle")?.addEventListener("click", eve
   event.currentTarget.setAttribute("aria-expanded", String(open));
 });
 document.getElementById("auth-signin").addEventListener("click", () => signInOrCreate(false));
+document.getElementById("auth-retry").addEventListener("click", retryAccountLoad);
+window.addEventListener("online", retryAccountLoad);
 document.getElementById("auth-create").addEventListener("click", () => signInOrCreate(true));
 document.getElementById("household-create").addEventListener("click", createHouseholdFromSetup);
 document.getElementById("household-signout").addEventListener("click", confirmSignOut);
@@ -7176,12 +8102,12 @@ document.getElementById("clear-week")?.addEventListener("click", async () => {
 });
 document.getElementById("week-select").addEventListener("change", async event => {
   if (event.target.value === "__add_new__") {
+    ensureWeekOption(selectedWeek);
+    if (weekViewBusy || forecastBusy) return;
     await addHistoricalWeek();
     return;
   }
-  await loadData(event.target.value);
-  setWeekSelectLabels(false);
-  if (document.body.dataset.activeView === "meals") await openMeals();
+  await selectSharedWeek(event.target.value);
 });
 document.getElementById("week-select").addEventListener("focus", () => setWeekSelectLabels(true));
 document.getElementById("week-select").addEventListener("pointerdown", () => setWeekSelectLabels(true));
@@ -7268,22 +8194,20 @@ document.body.addEventListener("keydown", event => {
 window.onload = () => {
   clearInterval(trackerRefreshTimer);
   trackerRefreshTimer = setInterval(() => refreshTrackerData(true), 5 * 60 * 1000);
-  auth.onAuthStateChanged(async user => {
-    try {
-      if (!user) {
-        authLoadToken++;
-        currentUser = null;
-        householdId = null;
-        showOnly("auth-screen");
-        return;
-      }
-      if (currentUser?.uid === user.uid && householdId) return;
-      await handleSignedInUser(user);
-    } catch (error) {
-      console.error(error);
-      setAuthMessage(friendlyFirebaseError(error, "Could not load account."));
+  auth.onAuthStateChanged(user => {
+    if (!user) {
+      authLoadToken++;
+      currentUser = null;
+      householdId = null;
+      currentWeek = getYearWeek();
+      selectedWeek = currentWeek;
+      loadedRoutineWeek = null;
+      document.getElementById("auth-retry").hidden = true;
+      setAuthMessage("");
       showOnly("auth-screen");
+      return;
     }
+    return handleSignedInUser(user);
   });
 };
 

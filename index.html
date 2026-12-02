@@ -1528,6 +1528,79 @@ body.category-note-page .category-detail-actions { display: none; }
 .tracker-card tbody td:has(input:focus) { box-shadow: inset 0 0 0 2px var(--accent); }
 .tracker-card tbody tr:hover td:has(input:not(:checked):placeholder-shown), .tracker-card tbody tr:hover td:has(input[type="checkbox"]:not(:checked)) { background: var(--subtle); }
 .tracker-card td[class*="summary-goal-"], .tracker-card tbody tr:hover td[class*="summary-goal-"] { box-shadow: none; }
+
+/* ---------- Tasks & Log: one line each; open a row to see everything ---------- */
+.task-inline-text {
+  display: block;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  overflow: hidden;
+  resize: none;
+  white-space: nowrap;
+  line-height: 28px;
+  font: inherit;
+  font-size: 14px;
+}
+.task-inline-text:focus { height: auto; field-sizing: content; padding: 4px 8px; white-space: pre-wrap; line-height: 1.4; }
+.log-item, .log-item:has(.log-main > .mini-action) {
+  grid-template-columns: 48px 96px minmax(0, 1fr) auto auto;
+  align-items: center;
+  row-gap: 2px;
+  min-height: 34px;
+  padding: 3px 8px 3px 36px;
+  cursor: pointer;
+}
+.log-item:hover { background: var(--subtle); }
+.log-item .log-copy { grid-column: 3; grid-row: 1; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-line-clamp: unset; cursor: pointer; }
+.log-item .log-outcome { display: none; grid-column: 3 / -1; grid-row: 2; }
+.log-item.expanded .log-copy { white-space: pre-wrap; }
+.log-item.expanded .log-outcome { display: block; -webkit-line-clamp: unset; }
+.log-item.expanded { align-items: start; }
+@media (max-width: 560px) {
+  .log-item, .log-item:has(.log-main > .mini-action) { grid-template-columns: 40px 64px minmax(0, 1fr) auto auto; column-gap: 6px; padding-left: 32px; }
+}
+
+/* ---------- Day tags run red (Mon) to green (Sun) ---------- */
+:is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-0 { background: #fee2e2; color: #991b1b; }
+:is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-1 { background: #ffedd5; color: #9a3412; }
+:is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-2 { background: #fef3c7; color: #854d0e; }
+:is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-3 { background: #ecfccb; color: #3f6212; }
+:is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-4 { background: #dcfce7; color: #166534; }
+:is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-5 { background: #bbf7d0; color: #14532d; }
+:is(.task-item, .log-item) :is(.day-chip, .task-inline-day).day-6 { background: #86efac; color: #14532d; }
+
+/* ---------- Each project gets its own colour ---------- */
+.task-item .task-source-chip.tag-c0 { background: #dbeafe; color: #1e40af; }
+.task-item .task-source-chip.tag-c1 { background: #f3e8ff; color: #6b21a8; }
+.task-item .task-source-chip.tag-c2 { background: #ccfbf1; color: #115e59; }
+.task-item .task-source-chip.tag-c3 { background: #fce7f3; color: #9d174d; }
+.task-item .task-source-chip.tag-c4 { background: #e0e7ff; color: #3730a3; }
+.task-item .task-source-chip.tag-c5 { background: #cffafe; color: #155e75; }
+.task-item.done :is(.day-chip, .task-inline-day, .task-source-chip) { background: var(--gray-soft); color: var(--muted); }
+
+/* ---------- Dinner: compact + beside each day's plans ---------- */
+.meal-day-row { grid-template-columns: 56px minmax(0, 1fr) 28px 64px; align-items: center; }
+.meal-day-row .meal-day-label { padding-top: 0; }
+.meal-add-btn { color: var(--accent); font-size: 18px; }
+.meal-add-btn:hover { background: var(--accent-soft); color: var(--accent); }
+.meal-empty { color: var(--faint); font-size: 13px; }
+.meal-day-total { padding-top: 0; }
+@media (max-width: 600px) {
+  .meal-day-row { grid-template-columns: 44px minmax(0, 1fr) 28px 48px; }
+}
+
+/* ---------- AI estimate ---------- */
+.btn-small { height: 26px; margin-left: 10px; padding: 0 10px; font-size: 12px; }
+.meal-ai-content { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+.meal-ai-steps { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.meal-ai-content .transfer-note { margin: 0; }
+.meal-ai-row { display: flex; align-items: center; gap: 10px; }
+.meal-ai-row .meal-copy-status { margin: 0; }
+.meal-ai-result:empty { display: none; }
+.meal-ai-result { padding: 10px 12px; border-radius: var(--radius); font-size: 13px; }
+.meal-ai-result.success { background: var(--green-soft); color: var(--green); }
+.meal-ai-result.error { background: var(--red-soft); color: var(--red); }
 </style>
 </head>
 <body id="site-root" data-active-view="tracker">
@@ -1686,6 +1759,7 @@ body.category-note-page .category-detail-actions { display: none; }
         <div class="family-filter-title">Plan</div>
         <button class="family-filter-pill" id="meals-edit-sections" type="button"><span>Meal sections</span><span class="filter-count">›</span></button>
         <button class="family-filter-pill" id="meals-settings-open" type="button"><span>Household &amp; prices</span><span class="filter-count">›</span></button>
+        <button class="family-filter-pill" type="button" data-meal-ai-open><span>Estimate with AI</span><span class="filter-count">›</span></button>
       </div>
       <div class="family-filter-block">
         <div class="family-filter-title">Shopping</div>
@@ -1735,6 +1809,24 @@ body.category-note-page .category-detail-actions { display: none; }
       <button class="btn" id="grocery-close" type="button">Close</button>
       <button class="btn" id="grocery-copy" type="button">Copy</button>
       <button class="btn primary" id="grocery-download" type="button">Download</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="meal-ai-modal">
+  <div class="modal-content meal-ai-content">
+    <h3 class="modal-title">Estimate costs with AI</h3>
+    <ol class="meal-ai-steps">
+      <li><strong>Copy the request</strong> and paste it into ChatGPT, Claude, Copilot or Gemini.</li>
+      <li><strong>Paste the AI's whole reply</strong> below and press Apply.</li>
+    </ol>
+    <p class="transfer-note">It estimates each dinner and eat-out meal, your every-day costs, ingredient prices for the grocery list and household items — and lists ingredients for home meals that don't have any yet.</p>
+    <div class="meal-ai-row"><button class="btn primary" id="meal-ai-copy" type="button">Copy request</button><span class="meal-copy-status" id="meal-ai-status" role="status" aria-live="polite"></span></div>
+    <label class="field">AI reply<textarea id="meal-ai-response" rows="8" placeholder="Paste the AI's full reply here"></textarea></label>
+    <label class="setup-check"><input type="checkbox" id="meal-ai-overwrite"><span>Also replace costs and prices I already typed</span></label>
+    <div class="meal-ai-result" id="meal-ai-result" role="status" aria-live="polite"></div>
+    <div class="modal-actions">
+      <button class="btn" id="meal-ai-close" type="button">Close</button>
+      <button class="btn primary" id="meal-ai-apply" type="button">Apply</button>
     </div>
   </div>
 </div>
@@ -3316,6 +3408,13 @@ async function saveTasks(kid) {
   await weekRef(currentWeek).collection("tasks").doc(kid).set({items:tasksCache[kid] || [], updatedAt:new Date()});
 }
 
+const TAG_COLOR_COUNT = 6;
+function tagColorClass(name = "") {
+  let hash = 0;
+  for (const char of String(name).trim().toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return `tag-c${hash % TAG_COLOR_COUNT}`;
+}
+
 function renderTaskList(kid) {
   const list = document.getElementById(`${kid}-tasks`);
   if (!list) return;
@@ -3328,14 +3427,14 @@ function renderTaskList(kid) {
   list.innerHTML = items.map((item, index) => {
     const done = item.done ? "done" : "";
     const checked = item.done ? "checked" : "";
-    const projectChip = `<span class="task-source-chip" title="${item.source === "family" ? "From the Tasks page" : "Weekly task"}">${escapeHtml(item.project || "General")}</span>`;
+    const projectChip = `<span class="task-source-chip ${tagColorClass(item.project || "General")}" title="${item.source === "family" ? "From the Tasks page" : "Weekly task"}">${escapeHtml(item.project || "General")}</span>`;
     const actions = item.source === "family"
       ? `<span class="task-row-actions"></span>`
       : `<div class="task-row-actions"><span class="drag-handle task-drag-handle" draggable="true" title="Drag to reorder" aria-label="Drag to reorder" data-task-kid="${kid}" data-task-id="${item.id}">⠿</span><button class="mini-action delete" title="Delete" aria-label="Delete task" data-delete-task="${kid}" data-task-id="${item.id}">×</button></div>`;
     const dayControl = item.source === "family"
-      ? `<span class="day-chip" title="Due ${escapeAttr(item.endDate || "")}">${escapeHtml(days[Number(item.day)]?.slice(0, 3) || "")}</span>`
-      : `<select class="task-inline-day" aria-label="Task day" data-auto-task-field="day" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayOptions(Number(item.day))}</select>`;
-    return `<div class="task-item ${done}" data-task-source="${item.source}" data-task-id="${item.id}" data-task-day="${Number(item.day)}"><input class="task-toggle" type="checkbox" ${checked} aria-label="Done" data-toggle-task="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayControl}${projectChip}<input class="task-inline-text" value="${escapeAttr(item.text || "")}" aria-label="Task text" data-auto-task-field="text" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${actions}</div>`;
+      ? `<span class="day-chip day-${Number(item.day)}" title="Due ${escapeAttr(item.endDate || "")}">${escapeHtml(days[Number(item.day)]?.slice(0, 3) || "")}</span>`
+      : `<select class="task-inline-day day-${Number(item.day)}" aria-label="Task day" data-auto-task-field="day" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayOptions(Number(item.day))}</select>`;
+    return `<div class="task-item ${done}" data-task-source="${item.source}" data-task-id="${item.id}" data-task-day="${Number(item.day)}"><input class="task-toggle" type="checkbox" ${checked} aria-label="Done" data-toggle-task="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${dayControl}${projectChip}<textarea class="task-inline-text" rows="1" aria-label="Task text" data-auto-task-field="text" data-task-kid="${kid}" data-task-id="${item.id}" data-task-source="${item.source}">${escapeHtml(item.text || "")}</textarea>${actions}</div>`;
   }).join("");
 }
 
@@ -3445,7 +3544,7 @@ function renderLogList(kid) {
     const meta = logTypeMeta(entry.type);
     const type = meta.value;
     const actions = logEditMode[kid] ? `<button class="mini-action" title="Edit" aria-label="Edit log entry" data-edit-log="${kid}" data-log-id="${entry.id}">✎</button><button class="mini-action delete" title="Delete" aria-label="Delete log entry" data-delete-log="${kid}" data-log-id="${entry.id}">×</button>` : "";
-    return `<div class="log-item ${type}"><div class="log-main"><span class="day-chip">${days[Number(entry.day)] || "Any"}</span><span class="log-type-chip">${meta.label}</span><div class="log-copy">${escapeHtml(entry.note || "")}</div>${actions}</div>${(entry.outcome || "").trim() ? `<div class="log-outcome">${meta.outcome}: ${escapeHtml(entry.outcome)}</div>` : ""}</div>`;
+    return `<div class="log-item ${type}" title="Click to show the full note"><div class="log-main"><span class="day-chip day-${Number(entry.day)}">${days[Number(entry.day)] || "Any"}</span><span class="log-type-chip">${meta.label}</span><div class="log-copy">${escapeHtml(entry.note || "")}</div>${actions}</div>${(entry.outcome || "").trim() ? `<div class="log-outcome">${meta.outcome}: ${escapeHtml(entry.outcome)}</div>` : ""}</div>`;
   }).join("");
 }
 
@@ -4800,7 +4899,7 @@ function mealsOverviewHtml() {
   const plan = mealPlanTotals();
   const spent = mealSpentTotals();
   const left = plan.total - spent.total;
-  return `<section class="meal-card meal-overview"><div class="card-head"><span>This week</span><span class="card-head-meta">${escapeHtml(mealWeekLabel())}</span></div>
+  return `<section class="meal-card meal-overview"><div class="card-head"><span>This week</span><span class="card-head-meta">${escapeHtml(mealWeekLabel())}<button class="btn btn-small" type="button" data-meal-ai-open>✨ Estimate with AI</button></span></div>
     <div class="meal-stats">
       <div class="meal-stat"><span class="meal-stat-label">Planned</span><span class="meal-stat-value">${money(plan.total)}</span><span class="meal-stat-note">estimated for the week</span></div>
       <div class="meal-stat"><span class="meal-stat-label">Spent</span><span class="meal-stat-value">${money(spent.total)}</span><span class="meal-stat-note">${plan.total > 0 ? `${Math.round(spent.total / plan.total * 100)}% of plan` : "logged so far"}</span></div>
@@ -4836,7 +4935,7 @@ function planSectionHtml(section) {
       const estimate = entry.kind !== "skip" && entry.cost === null;
       return `<button class="meal-entry kind-${entry.kind}" type="button" data-entry-open data-day="${index}" data-key="${escapeAttr(section.key)}" data-index="${entryIndex}"><span class="meal-kind">${kind}</span>${entry.who ? `<span class="meal-who">${escapeHtml(entry.who)}</span>` : ""}<span class="meal-title">${escapeHtml(entry.title || (entry.kind === "skip" ? "No meal" : entryIsOut(entry) ? (entry.place || "Eating out") : "Untitled"))}</span><span class="meal-cost" title="${estimate ? "Estimate" : "Your cost"}">${entry.kind === "skip" ? "" : `${estimate ? "≈" : ""}${money(entryCost(entry))}`}</span></button>`;
     }).join("");
-    return `<div class="meal-day-row${isThisWeek && index === todayIndex ? " today" : ""}"><div class="meal-day-label"><strong>${day}</strong><span>${escapeHtml(mealDayLabel(index))}</span></div><div class="meal-day-entries">${chips}<button class="meal-add" type="button" data-entry-add data-day="${index}" data-key="${escapeAttr(section.key)}">${entries.length ? "+ Add another" : `+ Plan ${escapeHtml(section.label.toLowerCase())}`}</button></div><div class="meal-day-total">${dayTotal ? money(dayTotal) : ""}</div></div>`;
+    return `<div class="meal-day-row${isThisWeek && index === todayIndex ? " today" : ""}"><div class="meal-day-label"><strong>${day}</strong><span>${escapeHtml(mealDayLabel(index))}</span></div><div class="meal-day-entries">${chips || `<span class="meal-empty">—</span>`}</div><button class="mini-action meal-add-btn" type="button" title="Add to ${escapeAttr(day)}" aria-label="Add ${escapeAttr(section.label.toLowerCase())} for ${escapeAttr(day)}" data-entry-add data-day="${index}" data-key="${escapeAttr(section.key)}">+</button><div class="meal-day-total">${dayTotal ? money(dayTotal) : ""}</div></div>`;
   }).join("");
   return `<section class="meal-card"><div class="card-head"><span>${escapeHtml(section.label)}</span><span class="card-head-meta">By day · <strong>${money(sectionTotal)}</strong> / week</span></div><div class="meal-days">${rows}</div></section>`;
 }
@@ -4881,6 +4980,140 @@ async function openMeals() {
   await loadMeals();
   renderMeals();
   openMainScreen("meals-modal", `Meals & spending · ${formatYearWeek(mealsWeek, true)}`);
+}
+
+/* ---- AI cost estimate: copy a request, paste the reply back ---- */
+function mealAiStoreName() {
+  if (mealConfig.store === "sendiks") return "Sendik's Food Market (Milwaukee area, WI)";
+  if (mealConfig.store === "custom") return "my usual grocery store";
+  return "Metcalfe's Market in Wauwatosa, WI";
+}
+function splitLines(text) {
+  return String(text || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+function mealAiRequest() {
+  const people = householdSize();
+  const meals = [];
+  days.forEach((day, index) => weekSections().forEach(section => dayEntries(index, section.key).forEach(entry => {
+    if (entry.kind === "skip") return;
+    meals.push({
+      id:entry.id,
+      day,
+      section:section.label,
+      type:entry.kind === "home" ? "home-cooked" : entry.kind === "out" ? "restaurant" : "takeout",
+      meal:entry.title || "(not named yet)",
+      who:entry.who || "everyone",
+      people:entry.people || people,
+      ...(entry.place ? {place:entry.place} : {}),
+      ingredients:splitLines(entry.ingredients)
+    });
+  })));
+  const everyDay = dailySections().map(section => {
+    const routine = routineFor(section.key);
+    return {key:section.key, section:section.label, meal:routine.title || "(not named yet)", ingredients:splitLines(routine.ingredients)};
+  });
+  const household = mealHousehold.filter(item => String(item.name || "").trim()).map(item => ({id:item.id, item:item.name, type:item.category || "Household"}));
+  const plan = {store:mealAiStoreName(), householdSize:people, week:mealWeekLabel(), everyDay, meals, household};
+  return `I'm budgeting my family's food and household spending for the week. Estimate typical current prices at ${mealAiStoreName()}.
+
+Rules:
+- For home-cooked meals with an empty ingredients list, list the ingredients needed (with amounts) for the stated number of people.
+- Give a shelf price for every ingredient (the package I'd buy), and a total cost for each home-cooked meal.
+- For restaurant and takeout meals, estimate the whole bill including tax and tip for the number of people (use the place if one is given).
+- For "everyDay" items, estimate the cost per day, and list ingredients if the list is empty.
+- Give a price for each household item.
+- Reply with ONLY one JSON code block in exactly this shape (keep my ids and keys):
+{"meals":[{"id":"","cost":0,"ingredients":[""]}],"everyDay":[{"key":"","costPerDay":0,"ingredients":[""]}],"ingredientPrices":[{"name":"","price":0}],"household":[{"id":"","price":0}]}
+
+My plan:
+${JSON.stringify(plan, null, 2)}`;
+}
+function openMealAi() {
+  document.getElementById("meal-ai-status").textContent = "";
+  document.getElementById("meal-ai-result").textContent = "";
+  document.getElementById("meal-ai-result").className = "meal-ai-result";
+  openModal("meal-ai-modal");
+}
+async function copyMealAiRequest() {
+  await copyText(mealAiRequest());
+  document.getElementById("meal-ai-status").textContent = "Copied — paste it into your AI assistant";
+}
+function parseAiJson(text) {
+  const fence = String(text).match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const body = fence ? fence[1] : String(text);
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("No JSON found");
+  return JSON.parse(body.slice(start, end + 1));
+}
+async function applyMealAi() {
+  const result = document.getElementById("meal-ai-result");
+  let data;
+  try {
+    data = parseAiJson(document.getElementById("meal-ai-response").value);
+  } catch (error) {
+    result.className = "meal-ai-result error";
+    result.textContent = "Couldn't read that reply. Paste the AI's whole answer, including the JSON block it returned.";
+    return;
+  }
+  const overwrite = document.getElementById("meal-ai-overwrite").checked;
+  const counts = {meals:0, ingredients:0, everyDay:0, prices:0, household:0};
+  const toLines = value => Array.isArray(value) ? value.map(String).filter(Boolean).join("\n") : String(value || "");
+  (Array.isArray(data.meals) ? data.meals : []).forEach(item => {
+    days.forEach((day, index) => weekSections().forEach(section => {
+      const list = dayEntries(index, section.key);
+      const position = list.findIndex(entry => entry.id === item.id);
+      if (position < 0) return;
+      const entry = list[position];
+      const cost = numberOrNull(item.cost);
+      if (cost !== null && (overwrite || entry.cost === null)) {
+        entry.cost = Math.round(cost * 100) / 100;
+        counts.meals += 1;
+      }
+      const lines = toLines(item.ingredients);
+      if (entry.kind === "home" && lines && !entry.ingredients.trim()) {
+        entry.ingredients = lines;
+        counts.ingredients += 1;
+      }
+      list[position] = entry;
+      setDayEntries(index, section.key, list);
+    }));
+  });
+  (Array.isArray(data.everyDay) ? data.everyDay : []).forEach(item => {
+    if (!mealSections.some(section => section.key === item.key)) return;
+    const routine = routineFor(item.key);
+    const cost = numberOrNull(item.costPerDay);
+    if (cost !== null && (overwrite || routine.cost === null)) {
+      routine.cost = Math.round(cost * 100) / 100;
+      counts.everyDay += 1;
+    }
+    const lines = toLines(item.ingredients);
+    if (lines && !routine.ingredients.trim()) routine.ingredients = lines;
+    mealConfig.routines = {...(mealConfig.routines || {}), [item.key]:routine};
+  });
+  mealConfig.prices = {...(mealConfig.prices || {})};
+  (Array.isArray(data.ingredientPrices) ? data.ingredientPrices : []).forEach(item => {
+    const parsed = parseIngredientLine(String(item.name || ""));
+    const price = numberOrNull(item.price);
+    if (!parsed || price === null) return;
+    if (overwrite || numberOrNull(mealConfig.prices[parsed.key]) === null) {
+      mealConfig.prices[parsed.key] = Math.round(price * 100) / 100;
+      counts.prices += 1;
+    }
+  });
+  (Array.isArray(data.household) ? data.household : []).forEach(item => {
+    const price = numberOrNull(item.price);
+    if (price === null) return;
+    mealHousehold = mealHousehold.map(entry => {
+      if (entry.id !== item.id || (!overwrite && numberOrNull(entry.price) !== null)) return entry;
+      counts.household += 1;
+      return {...entry, price:Math.round(price * 100) / 100};
+    });
+  });
+  renderMeals();
+  await Promise.all([saveMeals(), saveMealConfig()]);
+  result.className = "meal-ai-result success";
+  result.textContent = `Updated ${counts.meals} meal cost${counts.meals === 1 ? "" : "s"}, ${counts.everyDay} every-day cost${counts.everyDay === 1 ? "" : "s"}, ${counts.prices} ingredient price${counts.prices === 1 ? "" : "s"} and ${counts.household} household price${counts.household === 1 ? "" : "s"}${counts.ingredients ? `, and added ingredients to ${counts.ingredients} meal${counts.ingredients === 1 ? "" : "s"}` : ""}. Costs you typed were kept${overwrite ? " unless replaced" : ""}.`;
 }
 
 /* ---- Meal editor (by-day entries and every-day routines) ---- */
@@ -6192,11 +6425,19 @@ document.getElementById("app-switch-meals").addEventListener("click", async () =
   await openMeals();
 });
 document.getElementById("meals-edit-sections").addEventListener("click", openMealSections);
+document.body.addEventListener("change", event => {
+  const daySelect = event.target.closest(".task-inline-day");
+  if (daySelect) daySelect.className = `task-inline-day day-${Number(daySelect.value)}`;
+});
 document.body.addEventListener("click", event => {
-  const text = event.target.closest(".log-copy, .log-outcome");
-  if (text && !window.getSelection()?.toString()) text.classList.toggle("expanded");
+  const logItem = event.target.closest(".log-item");
+  if (logItem && !event.target.closest("button, a, input, select, textarea") && !window.getSelection()?.toString()) logItem.classList.toggle("expanded");
 });
 document.getElementById("meals-settings-open").addEventListener("click", openMealSettings);
+document.body.addEventListener("click", event => { if (event.target.closest("[data-meal-ai-open]")) openMealAi(); });
+document.getElementById("meal-ai-copy").addEventListener("click", copyMealAiRequest);
+document.getElementById("meal-ai-apply").addEventListener("click", applyMealAi);
+document.getElementById("meal-ai-close").addEventListener("click", () => closeModal("meal-ai-modal"));
 document.getElementById("meals-grocery-open").addEventListener("click", openGroceryList);
 document.getElementById("meal-section-add").addEventListener("click", addMealSectionRow);
 document.getElementById("meal-sections-save").addEventListener("click", saveMealSections);

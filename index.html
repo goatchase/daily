@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Daily</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%234285f4'/%3E%3Crect x='13' y='18' width='38' height='34' rx='7' fill='white'/%3E%3Crect x='13' y='18' width='38' height='10' rx='7' fill='%231a73e8'/%3E%3Crect x='19' y='12' width='6' height='12' rx='3' fill='%23e8f0fe'/%3E%3Crect x='39' y='12' width='6' height='12' rx='3' fill='%23e8f0fe'/%3E%3Cpath d='M23 39l6 6 13-16' fill='none' stroke='%2334a853' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="icon" type="image/svg+xml" href="daily-icon.svg">
@@ -213,6 +213,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   grid-template-columns: var(--rail) minmax(0, 1fr);
   min-height: 100vh;
 }
+.app-scroll-area { display: contents; }
 .top-bar {
   grid-column: 1;
   grid-row: 1;
@@ -270,9 +271,9 @@ body:not([data-active-view="tracker"], [data-active-view="week"], [data-active-v
 .menu-item:hover { background: var(--hover); }
 
 /* Main views: a vertical nav in the sidebar (segmented on phones) */
-.app-switch { display: flex; flex-direction: column; gap: 12px; margin-top: 2px; }
+.app-switch { display: none; flex-direction: column; gap: 12px; margin-top: 2px; }
 .app-view-group { display: flex; flex-direction: column; gap: 1px; }
-.app-area-tabs { display: none; }
+.mobile-navigation { display: none; }
 
 /* Rail navigation items — one look for every list in the rail */
 .app-switch-button, .tab, .family-filter-pill, .config-nav, .category-person-choice {
@@ -868,7 +869,7 @@ body[data-active-view="week"] .screen-bar { display: none; }
 .forecast-backlog ul { margin-top: 6px; }
 .forecast:not([data-forecast-task]) [data-forecast-empty] { display: none; }
 .forecast [hidden] { display: none; }
-@media (min-width: 900px) { .forecast { --forecast-inset: 16px; } }
+@media (min-width: 1024px) { .forecast { --forecast-inset: 16px; } }
 @media (max-width: 620px) {
   .forecast-columns { display: none; }
   .forecast-toolbar h2 { font-size: 15px; }
@@ -1308,8 +1309,23 @@ body.category-note-page .category-detail-actions { display: none; }
 /* ============================================================
    Narrow screens
    ============================================================ */
-@media (max-width: 899px) {
-  .site-container { display: block; }
+@media (max-width: 1023px) {
+  .site-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .app-scroll-area {
+    display: block;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior-y: contain;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
   .top-bar {
     position: static;
     height: auto;
@@ -1321,20 +1337,7 @@ body.category-note-page .category-detail-actions { display: none; }
   }
   #kid-views, #screen-view { padding: 10px 10px 24px; }
 
-  /* Menu + week, then the four views as a segmented control */
   .top-controls { flex-wrap: nowrap; }
-  .top-controls .app-switch { flex: 1 1 auto; min-width: 0; }
-  .app-switch { flex-direction: row; margin-top: 0; padding: 2px; border-radius: 8px; background: var(--hover); }
-  .app-switch-button {
-    flex: 1;
-    justify-content: center;
-    min-width: 0;
-    min-height: 26px;
-    padding: 0 4px;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 500;
-  }
 
   /* People: one row, name and total side by side (scrolls if there are many) */
   .people-nav-title { display: none; }
@@ -1389,9 +1392,7 @@ body.category-note-page .category-detail-actions { display: none; }
   /* Tracker table fits the phone */
   .tracker-card th:first-child, .tracker-card td:first-child { width: 78px; padding-left: 8px; }
 
-  /* Five views share the row: size each tab to its label */
   #week-select { width: 62px; padding-left: 6px; }
-  .app-switch-button { flex: 1 1 auto; padding: 0 3px; font-size: 11.5px; }
   .top-bar > .people-nav-box { padding-top: 8px; }
 
   .tracker-card .goal-progress-cell { width: 38px; }
@@ -1416,12 +1417,8 @@ body.category-note-page .category-detail-actions { display: none; }
   .tab .kid-name { font-size: 0; }
   .tab .kid-name::before { content: attr(data-initial); font-size: 13px; font-weight: 600; }
 }
-@media (max-width: 380px) {
-  .app-switch-button { font-size: 12px; }
-}
-/* Phones: large title header, segmented names, floating tab bar */
-@media (max-width: 899px) {
-  body { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+/* Narrow screens: large title header, segmented names, bottom navigation */
+@media (max-width: 1023px) {
   .top-bar {
     gap: 12px;
     padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 10px;
@@ -1477,43 +1474,43 @@ body.category-note-page .category-detail-actions { display: none; }
   #kid-views, #screen-view { padding: 4px 12px 24px; }
   .tracker-card .card-head { display: none; }
 
-  /* Floating tab bar that clears the rounded screen corners */
-  .top-controls .app-switch {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    z-index: 50;
-    flex: none;
+  .mobile-navigation {
+    display: grid;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .mobile-nav-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mobile-nav-button {
+    display: flex;
     flex-direction: column;
-    gap: 2px;
-    margin: 0;
-    padding: 5px;
-    border: 1px solid rgba(16, 24, 40, .08);
-    border-radius: 22px;
-    background: rgba(255, 255, 255, .92);
-    -webkit-backdrop-filter: blur(16px) saturate(1.6);
-    backdrop-filter: blur(16px) saturate(1.6);
-    box-shadow: 0 8px 28px rgba(16, 24, 40, .14);
-  }
-  .app-area-tabs { display: flex; gap: 4px; padding: 0 4px 2px; border-bottom: 1px solid var(--line); }
-  .app-area-tabs button { flex: 1; padding: 5px 8px; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
-  .app-area-tabs button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 -2px var(--accent); }
-  .app-group-label { display: none; }
-  .app-view-group { flex-direction: row; }
-  body[data-active-area="personal"] [data-nav-group="planning"],
-  body[data-active-area="planning"] [data-nav-group="personal"] { display: none; }
-  .app-switch-button {
-    flex: 1 1 0;
+    align-items: center;
     justify-content: center;
-    min-height: 40px;
-    padding: 0 2px;
-    border-radius: 17px;
+    gap: 2px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 2px;
+    border: 0;
+    background: none;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
+    text-decoration: none;
   }
-  .app-switch-button:hover { background: transparent; }
+  .mobile-nav-button svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .mobile-nav-button[aria-current="page"],
+  .mobile-nav-button[data-current], .mobile-nav-button[aria-expanded="true"] {
+    color: var(--accent);
+  }
+  .mobile-nav-panel:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 2px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-nav-panel .menu-item { min-height: 44px; text-align: center; }
+  .mobile-nav-panel .menu-item[aria-current="page"] { color: var(--accent); }
 }
 /* Phones: narrower tag columns so the task and note text get the room */
 @media (max-width: 560px) {
@@ -1543,8 +1540,9 @@ body.category-note-page .category-detail-actions { display: none; }
 .menu-button svg { display: block; }
 
 /* ---------- Laptop: one seamless workspace (no floating cards) ---------- */
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   body { background: var(--surface); }
+  .app-switch { display: flex; }
   .top-bar { background: #f3f4f6; border-right: 1px solid var(--line-strong); }
   .menu-button:hover { background: #e4e6ea; }
   #kid-views, #screen-view { padding: 0; }
@@ -1570,8 +1568,7 @@ body.category-note-page .category-detail-actions { display: none; }
   .category-note-section, #household-screen-household { box-shadow: none; }
 }
 
-@media (max-width: 899px) {
-  .app-view-group + .app-view-group { padding-top: 0; border-top: 0; }
+@media (max-width: 1023px) {
   .menu-button { width: 32px; height: 32px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
   .menu-button:hover { background: var(--surface); }
 }
@@ -1726,16 +1723,15 @@ body.category-note-page .category-detail-actions { display: none; }
 .activity-ai-option .activity-dot { margin-top: 4px; }
 .activity-ai-option small { display: block; color: var(--muted); font-size: 12px; }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .activities-layout { gap: 0; }
   .activity-lists { gap: 0; border-right: 1px solid var(--line-strong); }
   .activity-list, .activity-calendar { border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
 }
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   body[data-active-view="activities"] .top-controls::before { content: "Activities"; }
   .activities-layout { grid-template-columns: 1fr; }
   .activity-calendar { order: -1; }
-  .app-switch-button { font-size: 11px; }
 }
 @media (max-width: 600px) {
   .activity-day { min-height: 64px; padding: 2px; }
@@ -1746,7 +1742,7 @@ body.category-note-page .category-detail-actions { display: none; }
 }
 </style>
 </head>
-<body id="site-root" data-active-view="tracker" data-active-area="personal">
+<body id="site-root" data-active-view="tracker">
 <div class="auth-screen" id="auth-screen">
   <div class="auth-card">
     <h3 class="modal-title">Daily Progress</h3>
@@ -1808,6 +1804,7 @@ body.category-note-page .category-detail-actions { display: none; }
 </div>
 
 <div class="site-container" id="app-shell" style="display:none">
+  <div class="app-scroll-area" id="app-scroll-area">
   <div class="top-bar">
     <div class="top-controls">
       <div class="menu-wrap">
@@ -1821,10 +1818,6 @@ body.category-note-page .category-detail-actions { display: none; }
       </div>
       <select id="week-select" aria-label="Week"></select>
       <nav class="app-switch" aria-label="Primary views">
-        <div class="app-area-tabs" role="group" aria-label="View group">
-          <button type="button" data-app-area="personal" aria-pressed="true">Personal</button>
-          <button type="button" data-app-area="planning" aria-pressed="false">Planning</button>
-        </div>
         <div class="app-view-group" data-nav-group="personal" role="group" aria-label="Personal">
           <div class="app-group-label" aria-hidden="true">Personal</div>
           <button class="app-switch-button active" id="app-switch-tracker" type="button" data-app-view="tracker" aria-current="page">Routine</button>
@@ -1853,8 +1846,35 @@ body.category-note-page .category-detail-actions { display: none; }
         <button class="btn subpage-options-toggle" id="subpage-options-toggle" type="button">Options</button>
         <h2 class="view-title" id="screen-title"></h2>
       </div>
-    <div id="screen-content"></div>
+      <div id="screen-content"></div>
+    </div>
   </div>
+  <nav class="mobile-navigation" id="mobile-navigation" aria-label="Primary views">
+    <div class="mobile-nav-panel" id="mobile-nav-panel" role="group" aria-label="More views" hidden>
+      <button class="menu-item" type="button" data-mobile-view="tasks">Tasks</button>
+      <button class="menu-item" type="button" data-mobile-view="activities">Activities</button>
+      <button class="menu-item" type="button" data-mobile-view="calendar">Planner</button>
+      <button class="menu-item" type="button" data-mobile-view="summary">Summary</button>
+    </div>
+    <div class="mobile-nav-tabs">
+      <button class="mobile-nav-button" type="button" data-mobile-view="tracker" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="m8 9 .9.9L11 7.8m2 1.2h3m-8 6 .9.9 2.1-2.1m2 1.2h3"/></svg>
+        <span>Routine</span>
+      </button>
+      <button class="mobile-nav-button" type="button" data-mobile-view="week">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 3.5v3M17 3.5v3M3 10h18m-13 3v4m4-4v4m4-4v4"/></svg>
+        <span>Week</span>
+      </button>
+      <button class="mobile-nav-button" type="button" data-mobile-view="meals">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v5a3 3 0 0 0 6 0v-5M8 3.5v17m10 0v-17c-2 1.5-3.5 4.5-3.5 9H18"/></svg>
+        <span>Meals</span>
+      </button>
+      <button class="mobile-nav-button" id="mobile-nav-more" type="button" aria-controls="mobile-nav-panel" aria-expanded="false" aria-label="More views">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+        <span>More</span>
+      </button>
+    </div>
+  </nav>
 </div>
 
 <div class="modal" id="tasks-modal">
@@ -6490,9 +6510,11 @@ function trackForecastPointer() {
   const drag = forecastPointer;
   if (!drag?.preview) return;
   const edge = 56;
-  const bottom = innerWidth <= 899 ? document.querySelector(".app-switch").getBoundingClientRect().top : innerHeight;
-  if (drag.y < edge) window.scrollBy(0, -12);
-  else if (drag.y > bottom - edge) window.scrollBy(0, 12);
+  const scrollArea = document.getElementById("app-scroll-area");
+  const scrollTarget = scrollArea.clientHeight ? scrollArea : window;
+  const {top, bottom} = scrollTarget === window ? {top:0, bottom:innerHeight} : scrollArea.getBoundingClientRect();
+  if (drag.y < top + edge) scrollTarget.scrollBy(0, -12);
+  else if (drag.y > bottom - edge) scrollTarget.scrollBy(0, 12);
   const row = document.elementFromPoint(drag.x, drag.y)?.closest("#forecast-content [data-forecast-day]");
   markForecastDrop(isForecastDestination(drag.item, row?.dataset.forecastDay) ? row : null);
   drag.frame = requestAnimationFrame(trackForecastPointer);
@@ -7058,23 +7080,24 @@ function showTrackerScreen(restore = true) {
   document.getElementById("kid-tabs").style.display = "";
   document.getElementById("subpage-rail")?.replaceChildren();
 }
-const lastViewInArea = {personal:"app-switch-tracker", planning:"app-switch-week"};
-
 function setActiveAppView(view) {
-  if (document.body.dataset.activeView === "week" && view !== "week") clearForecastMove();
+  const previous = document.body.dataset.activeView;
+  if (previous === "week" && view !== "week") clearForecastMove();
   document.body.dataset.activeView = view;
-  const activeButton = document.querySelector(`[data-app-view="${view}"]`);
-  const area = activeButton?.closest("[data-nav-group]")?.dataset.navGroup || "personal";
-  document.body.dataset.activeArea = area;
-  if (activeButton) lastViewInArea[area] = activeButton.id;
-  document.querySelectorAll("[data-app-area]").forEach(button => {
-    button.setAttribute("aria-pressed", String(button.dataset.appArea === area));
-  });
-  document.querySelectorAll("[data-app-view]").forEach(button => {
-    const active = button.dataset.appView === view;
+  const scrollArea = document.getElementById("app-scroll-area");
+  if (previous !== view && scrollArea.clientHeight) scrollArea.scrollTop = 0;
+  document.querySelectorAll("[data-app-view], [data-mobile-view]").forEach(button => {
+    const active = (button.dataset.appView || button.dataset.mobileView) === view;
     button.classList.toggle("active", active);
-    button.setAttribute("aria-current", active ? "page" : "false");
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
+  const more = document.getElementById("mobile-nav-more");
+  const activeLink = document.getElementById("mobile-nav-panel").querySelector('[aria-current="page"]');
+  more.toggleAttribute("data-current", !!activeLink);
+  more.setAttribute("aria-label", activeLink
+    ? `More views, current view is ${activeLink.textContent.trim()}`
+    : "More views");
   document.getElementById("tracker-summary-link")?.classList.toggle("active", view === "summary");
   document.getElementById("tracker-config-link")?.classList.toggle("active", view === "configuration");
 }
@@ -7617,11 +7640,35 @@ document.getElementById("app-switch-tracker").addEventListener("click", async ()
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail({refresh:true});
   await openRoutine();
 });
-document.querySelectorAll("[data-app-area]").forEach(button => {
-  button.addEventListener("click", () => {
-    const area = button.dataset.appArea;
-    if (document.body.dataset.activeArea !== area) document.getElementById(lastViewInArea[area])?.click();
-  });
+const mobileNavigation = document.getElementById("mobile-navigation");
+const mobileNavMore = document.getElementById("mobile-nav-more");
+const mobileNavPanel = document.getElementById("mobile-nav-panel");
+
+function setMobileMore(open) {
+  mobileNavPanel.hidden = !open;
+  mobileNavMore.setAttribute("aria-expanded", String(open));
+}
+
+mobileNavigation.addEventListener("click", event => {
+  if (event.target.closest("#mobile-nav-more")) {
+    setMobileMore(mobileNavPanel.hidden);
+    if (!mobileNavPanel.hidden && event.detail === 0) mobileNavPanel.querySelector("button").focus();
+    return;
+  }
+  const button = event.target.closest("[data-mobile-view]");
+  if (!button) return;
+  if (mobileNavPanel.contains(button)) mobileNavMore.focus();
+  setMobileMore(false);
+  document.querySelector(`[data-app-view="${button.dataset.mobileView}"]`)?.click();
+});
+document.addEventListener("click", event => {
+  if (!mobileNavPanel.hidden && !mobileNavigation.contains(event.target)) setMobileMore(false);
+});
+mobileNavigation.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || mobileNavPanel.hidden) return;
+  event.preventDefault();
+  setMobileMore(false);
+  mobileNavMore.focus();
 });
 document.getElementById("app-switch-tasks").addEventListener("click", async () => {
   if (currentScreen?.modalId === "category-detail-modal" && categoryDetailSavePending) await saveCategoryDetail();
@@ -8236,7 +8283,7 @@ document.getElementById("category-detail-notes").addEventListener("keydown", eve
 
 document.body.addEventListener("click", event => {
   const title = event.target.closest("#subpage-rail .family-filter-title");
-  if (!title || !window.matchMedia("(max-width: 899px)").matches) return;
+  if (!title || !window.matchMedia("(max-width: 1023px)").matches) return;
   const block = title.closest(".family-filter-block");
   if (!block) return;
   const open = !block.classList.contains("filter-open");
@@ -8247,7 +8294,7 @@ document.body.addEventListener("click", event => {
 });
 
 document.body.addEventListener("click", event => {
-  if (!window.matchMedia("(max-width: 899px)").matches) return;
+  if (!window.matchMedia("(max-width: 1023px)").matches) return;
   const option = event.target.closest("#subpage-rail .family-filter-pill, #subpage-rail .config-nav, #subpage-rail .category-person-choice, #subpage-rail #import-categories");
   if (!option) return;
   setTimeout(() => {
